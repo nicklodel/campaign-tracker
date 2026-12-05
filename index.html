@@ -63,6 +63,8 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .char-info { color: var(--muted); font-size: 13px; }
 .char-meta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
 .meta-pill { background: var(--panel2); border: 1px solid var(--border); border-radius: 20px; padding: 3px 10px; font-size: 12px; }
+.pill-edit { cursor: pointer; transition: color .2s, border-color .2s; }
+.pill-edit:hover { color: var(--gold); border-color: var(--gold); }
 
 /* STATS */
 .stats-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
@@ -106,6 +108,7 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .combat-box.editable:hover { border-color: var(--gold); }
 .combat-val { font-size: 24px; font-weight: 700; color: var(--white); }
 .combat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.combat-sub { font-size: 11px; color: var(--accent-z); font-weight: 600; margin-top: 3px; }
 
 /* SKILLS */
 .skills-list { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
@@ -197,9 +200,9 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .modal { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; width: 400px; max-width: 95vw; }
 .modal h3 { margin-bottom: 14px; color: var(--white); }
 .modal label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
-.modal input, .modal textarea { width: 100%; background: var(--panel2); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 6px; font-size: 13px; }
+.modal input, .modal textarea, .modal select { width: 100%; background: var(--panel2); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 6px; font-size: 13px; }
 .modal textarea { min-height: 80px; resize: vertical; font-family: inherit; }
-.modal input:focus, .modal textarea:focus { outline: none; border-color: var(--gold); }
+.modal input:focus, .modal textarea:focus, .modal select:focus { outline: none; border-color: var(--gold); }
 .modal-btns { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
 .btn-primary { background: var(--gold); color: #000; font-weight: 700; border: none; padding: 7px 16px; border-radius: 6px; cursor: pointer; }
 .btn-cancel { background: var(--panel2); color: var(--muted); border: 1px solid var(--border); padding: 7px 16px; border-radius: 6px; cursor: pointer; }
@@ -230,6 +233,12 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .finder { width: 100%; box-sizing: border-box; background: var(--panel2); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 6px; font-size: 13px; margin-bottom: 8px; }
 .finder:focus { outline: none; border-color: var(--gold); }
 .finder::placeholder { color: var(--muted); }
+.cat-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; letter-spacing: .3px; padding: 2px 7px; border-radius: 10px; border: 1px solid; white-space: nowrap; }
+.cat-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.cat-chip { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel2); color: var(--muted); cursor: pointer; transition: all .15s; }
+.cat-chip:hover { color: var(--text); }
+.cat-chip.on { color: var(--bg); font-weight: 700; }
+.spell-tag .cat-badge { margin-left: 4px; }
 .finder-empty { font-size: 12px; color: var(--muted); padding: 6px 2px; font-style: italic; }
 mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px; padding: 0 1px; }
 
@@ -285,12 +294,12 @@ mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px;
   <div class="char-header panel-g" style="border-radius:10px;border:1px solid var(--border);">
     <div>
       <div class="char-name" style="color:var(--accent-g)">Garison</div>
-      <div class="char-info">Pícaro Nv. 17 · Humano-Mariquita · Caótico Maligno</div>
+      <div class="char-info">Pícaro Nv. <b class="pill-edit" onclick="editProfile('g','level')" id="g-level"></b> · Humano-Mariquita · Caótico Maligno</div>
       <div class="char-meta">
-        <span class="meta-pill">XP: 226.140</span>
+        <span class="meta-pill pill-edit" onclick="editProfile('g','xp')">XP: <span id="g-xp"></span></span>
         <span class="meta-pill">Pasiva: <span id="g-passive"></span></span>
-        <span class="meta-pill">17d8 HD</span>
-        <span class="meta-pill">Prof: +6</span>
+        <span class="meta-pill pill-edit" onclick="editProfile('g','hd')"><span id="g-hd"></span> HD</span>
+        <span class="meta-pill">Prof: <span id="g-prof"></span></span>
       </div>
     </div>
   </div>
@@ -377,12 +386,12 @@ mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px;
   <div class="char-header panel-z" style="border-radius:10px;border:1px solid var(--border);">
     <div>
       <div class="char-name" style="color:var(--accent-z)">Zanto</div>
-      <div class="char-info">Jedi Nv. 17 · Goblin · Neutral Bueno</div>
+      <div class="char-info">Jedi Nv. <b class="pill-edit" onclick="editProfile('z','level')" id="z-level"></b> · Goblin · Neutral Bueno</div>
       <div class="char-meta">
-        <span class="meta-pill">XP: 226.240</span>
+        <span class="meta-pill pill-edit" onclick="editProfile('z','xp')">XP: <span id="z-xp"></span></span>
         <span class="meta-pill">Pasiva: <span id="z-passive"></span></span>
-        <span class="meta-pill">13d8 HD</span>
-        <span class="meta-pill">Prof: +6</span>
+        <span class="meta-pill pill-edit" onclick="editProfile('z','hd')"><span id="z-hd"></span> HD</span>
+        <span class="meta-pill">Prof: <span id="z-prof"></span></span>
       </div>
     </div>
   </div>
@@ -404,7 +413,7 @@ mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px;
     <div data-sec="stats" class="panel panel-z">
       <div class="section-title">Combate</div>
       <div class="combat-stats" style="margin-bottom:10px">
-        <div class="combat-box editable" onclick="editCombat('z','ac')" title="Editar CA"><div class="combat-val" id="z-ac"></div><div class="combat-label">CA</div></div>
+        <div class="combat-box editable" onclick="editCombat('z','acArmor')"><div class="combat-val" id="z-ac"></div><div class="combat-label">CA</div><div class="combat-sub" id="z-ac-soresu"></div></div>
         <div class="combat-box"><div class="combat-val" id="z-init"></div><div class="combat-label">Iniciativa</div></div>
         <div class="combat-box editable" onclick="editCombat('z','spd')" title="Editar velocidad"><div class="combat-val" id="z-spd"></div><div class="combat-label">Velocidad</div></div>
       </div>
@@ -520,6 +529,8 @@ mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px;
     <h3>Añadir Rasgo / Habilidad</h3>
     <label>Nombre</label>
     <input id="ability-name-input" placeholder="Nombre">
+    <label>Categoría</label>
+    <select id="ability-cat-input"></select>
     <label>Descripción</label>
     <textarea id="ability-desc-input" placeholder="Descripción del rasgo..."></textarea>
     <div class="modal-btns">
@@ -538,6 +549,8 @@ mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px;
     <input id="power-cost-input" type="number" value="0" min="0" placeholder="0">
     <label>Tiempo de uso</label>
     <input id="power-time-input" placeholder="ej: 1 acción">
+    <label>Categoría</label>
+    <select id="power-cat-input"></select>
     <label>Descripción</label>
     <textarea id="power-desc-input" placeholder="Descripción..."></textarea>
     <div class="modal-btns">
@@ -563,10 +576,11 @@ mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px;
 // ===== DEFAULT DATA =====
 const DEFAULTS = {
   g: {
+    profile: { level:20, xp:226140, hd:'20d8' },
     stats: { str:19, dex:23, con:13, int:19, wis:11, cha:19 },
     combat: { ac:23, spd:60 },
     hp: { max:111, current:111, temp:0 },
-    spellSlots: { 1:{total:4,used:0}, 2:{total:3,used:0}, 3:{total:2,used:0} },
+    spellSlots: { 1:{total:4,used:0}, 2:{total:3,used:0}, 3:{total:3,used:0}, 4:{total:1,used:0} },
     equipment: [
       {name:"Llave cardinal (N/S/E/O)",qty:4},{name:"Pergamino invisibilidad mayor",qty:1},
       {name:"Clave cripta de la envidia",qty:1},{name:"Mythlyf (daga legendaria)",qty:1},
@@ -592,7 +606,7 @@ const DEFAULTS = {
       {name:"Corona del rey de Sansare",qty:1},{name:"Caja del dedeador",qty:1}
     ],
     abilities: [
-      {name:"Ataque Furtivo",desc:"+3d6 si tienes ventaja o el enemigo tiene adversario a 5 pies y no tienes desventaja."},
+      {name:"Ataque Furtivo",desc:"+10d6 (Nv.20) si tienes ventaja o el enemigo tiene adversario a 5 pies y no tienes desventaja."},
       {name:"Manos Rápidas",desc:"Acción adicional para Juego de Manos, herramientas de ladrón, o Usar Objeto."},
       {name:"Talento Seguro",desc:"Al añadir bonificador de competencia a prueba de característica: si sacas 9 o menos en d20, trátalo como 10 (excepto 1)."},
       {name:"Evasión",desc:"Áreas de efecto: mitad de daño si fallas, ninguno si tienes éxito en salvación."},
@@ -603,15 +617,18 @@ const DEFAULTS = {
       {name:"Afortunado",desc:"3 puntos de suerte. Tirar d20 adicional en ataques, habilidades o salvaciones."},
       {name:"Actor",desc:"Ventaja en Carisma (Engañar) e Interpretar al hacerte pasar por otra persona."},
       {name:"Ladrón de Conjuros",desc:"Nv.17: Robar mágicamente el conocimiento de un conjuro de otro lanzador."},
+      {name:"Elusivo",desc:"Nv.18: Ningún ataque contra ti tiene ventaja mientras no estés incapacitado."},
+      {name:"Golpe de Suerte",desc:"Nv.20: 1 vez por descanso corto o largo, convierte un fallo de ataque en acierto, o una prueba de característica fallida en un 20."},
       {name:"Estallido Arcano Gélido",desc:"Truco: 2 rayos de 1d10 frío a 120 pies (Nv.11: 3, Nv.17: 4). Car+Comp."},
       {name:"Conocimiento del Helheim",desc:"Con pergamino de hielo: dedicar 1d4+nivel horas para aprender el hechizo."}
     ]
   },
   z: {
+    profile: { level:20, xp:226240, hd:'20d8' },
     stats: { str:10, dex:20, con:10, int:12, wis:28, cha:14 },
-    combat: { ac:35, spd:35 },
+    combat: { spd:35, atkMisc:2, acArmor:2 },
     hp: { max:76, current:76, temp:0 },
-    fp: { max:68, current:68 },
+    fp: { max:80, current:80 },
     equipment: [
       {name:"Kit de ladrón",qty:1},{name:"Placa aventurero",qty:1},
       {name:"Raciones",qty:1},{name:"Antifaz del zorro gris",qty:1},
@@ -626,7 +643,8 @@ const DEFAULTS = {
       {name:"Poción recuperar FP (full)",qty:5},{name:"Pirámide teletransporte Hebelegbt",qty:1},
       {name:"Sellos Spearcraft/Blue Morning/Hebelegbt",qty:1},{name:"Anillo CA",qty:1},
       {name:"Casco de nose qué",qty:1},{name:"Cristal de magia púrpura",qty:1},
-      {name:"Bag of holding",qty:1},{name:"Bastón del zorro gris",qty:1}
+      {name:"Bag of holding",qty:1},{name:"Bastón del zorro gris",qty:1},
+      {name:"Mango Electrocutador",qty:1},{name:"Túnica del Zorro Gris",qty:1}
     ],
     abilities: [
       {name:"Forma III – Soresu",desc:"Postura Defensiva (acc. adicional): reducir velocidad a 0 y sumar mod. Sab a CA. Desviar Disparos (reacción): reducir daño a distancia por Sab+Des; si llega a 0, devolver disparo."},
@@ -644,14 +662,23 @@ const DEFAULTS = {
       {name:"Consejero Diplomático",desc:"Doble bonificador de competencia en Persuasión o Perspicacia (elige). Ventaja en 2 tiradas de Carisma por descanso largo."},
       {name:"Sintonización con la Fuerza",desc:"Detectar pensamientos con la Fuerza dos veces por descanso largo."},
       {name:"Telequinesis Jedi",desc:"Lanzar Mano de Mago como acc. adicional. Atacar, activar objetos, mover hasta 100 lbs a 30 pies. Por cada PF gastado: +100 lbs y +30 pies. Atraer arma desde 60 pies."},
-      {name:"Sanación Mejorada con la Fuerza",desc:"Nv.6: Gastar PG iguales a la mitad del total de dados de golpe como acción."}
+      {name:"Sanación Mejorada con la Fuerza",desc:"Nv.6: Gastar PG iguales a la mitad del total de dados de golpe como acción."},
+      {name:"Túnica – Revestimiento de Hierro",desc:"+2 a la CA."},
+      {name:"Túnica – Pies de Brisa",desc:"Tu velocidad aumenta en 10 pies. Ignoras terreno difícil al moverte y no sufres daño por caída."},
+      {name:"Túnica – Capa Escurridiza",desc:"Ventaja en Sigilo y Acrobacias."},
+      {name:"Túnica – Paso Gris",desc:"Una vez por turno, después de atacar o golpear con un arma, puedes desplazarte 10 pies sin provocar ataques de oportunidad."},
+      {name:"Túnica – Gravedad Robada",desc:"Reacción: evitas por completo un efecto que sólo se desplace por el suelo levitando unos segundos."},
+      {name:"Túnica – Agilidad del Zorro Gris",desc:"Cada vez que usas una habilidad activa del Bastón del Zorro Gris ganas 10 pies de movimiento sin provocar ataques de oportunidad."}
     ],
     powers: [
+      {name:"Desviación de la Fuerza",cost:4,time:"1 reacción",desc:"Reacción cuando te impacta un ataque a distancia con arma. Alcance: Personal. Reduces el daño recibido en 2d10 + tu mod. de Sabiduría + tu mod. de Destreza + tu nivel de Jedi (ahora 2d10 + 35). Instantáneo."},
+      {name:"Burbuja de Protección",cost:13,time:"1 acción",desc:"Esfera de energía azul de 5 pies a tu alrededor. Los conjuros de nivel 5 o inferior lanzados desde fuera no pueden afectar a las criaturas u objetos de su interior, ni el área queda incluida en sus efectos. Además, tienes resistencia a TODO el daño. Duración: Conc. hasta 1 min. Niveles superiores: por cada 2 PF adicionales bloquea un nivel de conjuro más (con el tope de 20 PF por uso, hasta nivel 8)."},
+      {name:"Cortar la Fuerza",cost:5,time:"1 acción",desc:"Alcance 30 pies. Cortas la conexión de una criatura con la magia o la Fuerza: con una salvación de Sabiduría fallida no puede acceder a la magia ni a la Fuerza necesarias para usar sus poderes. Repite la salvación cada asalto; con un éxito, termina. Duración: Conc. hasta 5 asaltos. Niveles superiores: gastando 10 PF, la duración sube a 1 minuto."},
       {name:"Barrera de la Fuerza",cost:1,time:"1 reacción",desc:"Creas una barrera invisible. Hasta tu próximo turno: +2 CA incluyendo contra el ataque desencadenante. Por cada PF adicional: +1 CA más. Con 7 PF en total: +5 CA a aliados a 10 pies."},
       {name:"Confusión con la Fuerza",cost:5,time:"1 acción",desc:"Radio 10 pies, alcance 60 pies. Salvación Sab o: sin reacciones, y al inicio de cada turno tira 1d10: 1=moverse en dirección aleatoria, 2-6=no actuar, 7-8=atacar criatura aleatoria c/c, 9-10=actuar normal. Duración: Conc. hasta 1 min."},
       {name:"Destrucción con la Fuerza",cost:12,time:"1 acción",desc:"Alcance 60 pies. Salvación Des. Fallo: objetivo y criaturas a 10 pies sufren 10d4+50 daño Fuerza. Si reduce a 0 PV: desintegrado. Por cada 2 PF adicionales: +3d4."},
       {name:"Desarme con la Fuerza",cost:1,time:"1 acción",desc:"Alcance 10 pies. Salvación Fue o pierde su arma hacia ti. 1 PF adicional: atraparla. Sin atrapar: cae 5 pies detrás. Por cada 2 PF adicionales: +5 pies de alcance. 10 PF: afectar a todas criaturas a 10 pies."},
-      {name:"Fantasma de la Fuerza",cost:12,time:"1 acción",desc:"Creas un fantasma de pura Fuerza. PG: 5×nivel Jedi. CA: 13+Des. Ataque: 4d8 daño Fuerza. Órdenes mentales: acción adicional. Duración: Concentración."},
+      {name:"Revitalize",cost:0,time:"1 acción",desc:"Alcance: Toque. Tocas a una criatura viva con 0 PG y queda estabilizada. No afecta a muertos vivientes ni constructos. Instantáneo. Niveles superiores: por 2 PF elimina 1 nivel de agotamiento, y cada 2 PF adicionales eliminan otro nivel más (recuerda el tope de 20 PF por uso)."},
       {name:"Atracción de la Fuerza",cost:1,time:"1 acción",desc:"Alcance 30 pies. Salvación Fue o: arrastrada 5 pies hacia ti + derribada. +2 PF: 5 pies extra. +5 PF: +5 pies alcance. 5 PF en lugar de 1: afectar a todas criaturas a 30 pies."},
       {name:"Manto de la Fuerza",cost:3,time:"1 acción",desc:"Te vuelves invisible junto con tu equipo. Duración: Conc. hasta 1 hora. Termina si atacas o usas otro poder."},
       {name:"Vuelo con la Fuerza",cost:5,time:"1 acción",desc:"Toque. Velocidad de vuelo = velocidad de caminata. Duración: Conc. 10 min. +10 PF: velocidad duplicada. +5 PF: afectar a otra criatura."},
@@ -662,11 +689,9 @@ const DEFAULTS = {
       {name:"Golpe Apasionado",cost:4,time:"1 acción",desc:"Alcance 5 pies. Tirada de ataque; si acierta: +2d6 al daño. Por cada 2 PF adicionales: +1d6 más."},
       {name:"Lanzamiento de Sable",cost:0,time:"1 acción",desc:"Ataque a distancia con alcance 30 pies (daño = daño del arma). El arma vuelve a tu mano. +5 PF: el ataque afecta a todas criaturas en área de 30×5 pies frente a ti."},
       {name:"Aturdimiento de la Fuerza",cost:2,time:"1 acción",desc:"Alcance 30 pies. Salvación Sab o queda aturdida hasta el final de tu próximo turno. Por cada 2 PF adicionales: +1 objetivo."},
-      {name:"Comunión con la Fuerza",cost:10,time:"1 acción",desc:"Información sobre el plano en radio de 8 km (300 pies en subterráneo): terreno, plantas/animales, seres poderosos, influencias de otros planos, edificaciones. Duración: 1 hora."},
       {name:"Meditación de Batalla",cost:2,time:"1 acción",desc:"+2 a tiradas de ataque y daño CON ARMAS o con poderes (elige). El primer ataque contra ti en cada asalto tiene desventaja. Duración: 30 min. Por cada 2 PF adicionales: +3 al bonificador."},
       {name:"Electric Judgment",cost:4,time:"1 acción",desc:"Línea de 60 pies × 5 pies. Salvación Des: 10d4 daño relámpago (mitad si tiene éxito). Enciende objetos inflamables. Por cada 2 PF adicionales más allá de 4: +1d4."},
       {name:"Force Travel",cost:5,time:"1 acción adicional",desc:"Te teletransportas hasta 40 pies a un espacio desocupado que puedas percibir. 13 PF: funciona como el conjuro Teleport."},
-      {name:"Force Shroud",cost:3,time:"1 acción",desc:"Te vuelves invisible junto con tu equipo. Duración: Conc. hasta 1 hora. Termina si atacas o usas otro poder."},
       {name:"Sanación Mejorada con la Fuerza",cost:0,time:"1 acción",desc:"Gasta PG iguales a la mitad de tu total de dados de golpe para recuperar esa cantidad de PG."}
     ]
   }
@@ -682,8 +707,21 @@ function loadState() {
     else resetState();
   } catch(e) { resetState(); }
   for (const ch of ['g','z']) {
-    if (!state[ch].combat) state[ch].combat = JSON.parse(JSON.stringify(DEFAULTS[ch].combat));
+    const d = DEFAULTS[ch];
+    if (!state[ch].combat) state[ch].combat = JSON.parse(JSON.stringify(d.combat));
+    if (!state[ch].profile) state[ch].profile = JSON.parse(JSON.stringify(d.profile));
+    for (const [k, v] of Object.entries(d.combat))
+      if (state[ch].combat[k] === undefined) state[ch].combat[k] = v;
   }
+  delete state.z.combat.ac; // Zanto's AC is computed, not stored
+  // Slot totals come from the class table (code); only `used` is play state.
+  for (const [lvl, d] of Object.entries(DEFAULTS.g.spellSlots)) {
+    const cur = state.g.spellSlots[lvl];
+    if (cur) cur.total = d.total;
+    else state.g.spellSlots[lvl] = JSON.parse(JSON.stringify(d));
+  }
+  // Sneak dice are derived from level now; drop any stored copy.
+  if (state.g.mithlith) delete state.g.mithlith.sneak;
 }
 
 function resetState() {
@@ -738,7 +776,7 @@ function fmtMod(val) { const m = mod(val); return (m >= 0 ? '+' : '') + m; }
 const STAT_LABELS = { str:'FUE', dex:'DES', con:'CON', int:'INT', wis:'SAB', cha:'CAR' };
 // Skills: value = ability modifier + proficiency bonus (x2 with expertise).
 // prof: 0 = none, 1 = proficient, 2 = expertise. bonus = extra misc modifier.
-const PROF_BONUS = { g: 6, z: 6 };
+function profBonus(ch) { return Math.ceil(state[ch].profile.level / 4) + 1; }
 const SKILL_DATA = {
   g: [
     {name:'Acrobacias',key:'dex',prof:0},{name:'Atletismo',key:'str',prof:1},
@@ -772,12 +810,21 @@ const SAVE_DATA = {
 };
 
 function skillValue(ch, s) {
-  return mod(state[ch].stats[s.key]) + (s.prof || 0) * PROF_BONUS[ch] + (s.bonus || 0);
+  return mod(state[ch].stats[s.key]) + (s.prof || 0) * profBonus(ch) + (s.bonus || 0);
 }
 function fmtBonus(v) { return (v >= 0 ? '+' : '') + v; }
 
 // ===== RENDER =====
+function renderHeader(ch) {
+  const p = state[ch].profile;
+  document.getElementById(ch+'-level').textContent = p.level;
+  document.getElementById(ch+'-xp').textContent = p.xp.toLocaleString('es-ES');
+  document.getElementById(ch+'-hd').textContent = p.hd;
+  document.getElementById(ch+'-prof').textContent = fmtBonus(profBonus(ch));
+}
+
 function renderAll() {
+  renderHeader('g'); renderHeader('z');
   renderStats('g'); renderStats('z');
   renderCombat('g'); renderCombat('z');
   renderHP('g'); renderHP('z');
@@ -792,9 +839,28 @@ function renderAll() {
   renderSpells();
 }
 
+// Zanto's AC works like a monk's: 10 + DES + SAB, plus a +2 ring and whatever
+// his clothing grants. Forma III (Soresu) adds his Wisdom modifier a second time.
+const Z_AC_RING = 2;
+function zAC() {
+  return 10 + mod(state.z.stats.dex) + mod(state.z.stats.wis) + Z_AC_RING + (state.z.combat.acArmor || 0);
+}
+function zACSoresu() { return zAC() + mod(state.z.stats.wis); }
+
 function renderCombat(ch) {
   const c = state[ch].combat;
-  document.getElementById(ch+'-ac').textContent = c.ac;
+  const acEl = document.getElementById(ch+'-ac');
+  if (ch === 'g') {
+    acEl.textContent = c.ac;
+    acEl.parentElement.title =
+      `Base 17 + DES ${fmtMod(state.g.stats.dex)} + 2 (anillo) = ${17 + mod(state.g.stats.dex) + 2}`;
+  } else {
+    acEl.textContent = zAC();
+    document.getElementById('z-ac-soresu').textContent = `Soresu ${zACSoresu()}`;
+    acEl.parentElement.title =
+      `10 + DES ${fmtMod(state.z.stats.dex)} + SAB ${fmtMod(state.z.stats.wis)} + ${Z_AC_RING} (anillo) ` +
+      `+ ${c.acArmor || 0} (ropa) = ${zAC()}\nForma III Soresu: +SAB = ${zACSoresu()}\n(click para editar el bonus de la ropa)`;
+  }
   document.getElementById(ch+'-spd').textContent = c.spd;
   document.getElementById(ch+'-init').textContent = fmtMod(state[ch].stats.dex);
   if (ch === 'g') updateDescarga();
@@ -835,7 +901,7 @@ function renderSkills(ch) {
   const perc = SKILL_DATA[ch].find(s => s.name === 'Percepción');
   document.getElementById(ch+'-passive').textContent = 10 + skillValue(ch, perc);
   el.innerHTML = SKILL_DATA[ch].map(s => `
-    <div class="skill-row" title="${STAT_LABELS[s.key]} ${fmtMod(state[ch].stats[s.key])}${s.prof ? ' + comp. ' + fmtBonus(s.prof * PROF_BONUS[ch]) : ''}${s.prof === 2 ? ' (experto)' : ''}">
+    <div class="skill-row" title="${STAT_LABELS[s.key]} ${fmtMod(state[ch].stats[s.key])}${s.prof ? ' + comp. ' + fmtBonus(s.prof * profBonus(ch)) : ''}${s.prof === 2 ? ' (experto)' : ''}">
       <div class="skill-dot ${s.prof === 2 ? 'dot-exp' : s.prof ? 'dot-prof' : 'dot-none'}"></div>
       <span class="skill-name">${s.name}</span>
       <span class="skill-val">${fmtBonus(skillValue(ch, s))}</span>
@@ -852,6 +918,85 @@ function renderSaves(ch) {
       <span class="skill-val">${fmtBonus(skillValue(ch, s))}</span>
     </div>
   `).join('');
+}
+
+// ===== CATEGORIES =====
+// Situational tags so powers/traits/spells can be scanned mid-combat.
+const CATS = {
+  atk:  { label:'Ataque',    icon:'\u2694\uFE0F', color:'#f87171' },
+  def:  { label:'Defensa',   icon:'\u{1F6E1}\uFE0F', color:'#60a5fa' },
+  heal: { label:'Curación',  icon:'\u{1F49A}', color:'#4ade80' },
+  buff: { label:'Mejora',    icon:'\u2728', color:'#fbbf24' },
+  ctrl: { label:'Control',   icon:'\u{1F578}\uFE0F', color:'#c084fc' },
+  mov:  { label:'Movilidad', icon:'\u{1F4A8}', color:'#22d3ee' },
+  stl:  { label:'Sigilo',    icon:'\u{1F977}', color:'#a8a29e' },
+  util: { label:'Utilidad',  icon:'\u{1F52E}', color:'#94a3b8' }
+};
+
+// Lookup by name so existing saved data gets tagged without a migration.
+const CAT_BY_NAME = {
+  // --- Zanto: poderes ---
+  'Desviación de la Fuerza':'def','Burbuja de Protección':'def','Cortar la Fuerza':'ctrl',
+  'Barrera de la Fuerza':'def','Confusión con la Fuerza':'ctrl','Destrucción con la Fuerza':'atk',
+  'Desarme con la Fuerza':'ctrl','Fantasma de la Fuerza':'atk','Atracción de la Fuerza':'ctrl',
+  'Revitalize':'heal','Manto de la Fuerza':'stl','Vuelo con la Fuerza':'mov','Empuje de la Fuerza':'ctrl',
+  'Trucos Mentales Jedi':'ctrl','Recarga de la Fuerza':'buff','Velocidad de la Fuerza':'buff',
+  'Golpe Apasionado':'atk','Lanzamiento de Sable':'atk','Aturdimiento de la Fuerza':'ctrl',
+  'Meditación de Batalla':'buff','Electric Judgment':'atk','Force Travel':'mov',
+  'Sanación Mejorada con la Fuerza':'heal','Comunión con la Fuerza':'util','Force Shroud':'stl',
+  // --- Zanto: rasgos ---
+  'Forma III – Soresu':'def','Forma IV – Ataru':'atk',
+  'Antifaz del Zorro Gris – Suerte':'def','Antifaz del Zorro Gris – Penetrante':'util',
+  'Guantelete de Oportunidad':'ctrl','Pájaros Cantores':'buff','Pasos Fantasma':'stl',
+  'Poderes de la Fuerza Persistentes':'atk','Aura de Esperanza':'buff',
+  'Defensa contra proyectiles':'def','Tenacious Force Use':'ctrl','Staff Master':'atk',
+  'Consejero Diplomático':'util','Sintonización con la Fuerza':'util','Telequinesis Jedi':'util',
+  'Túnica – Revestimiento de Hierro':'def','Túnica – Pies de Brisa':'mov',
+  'Túnica – Capa Escurridiza':'stl','Túnica – Paso Gris':'mov',
+  'Túnica – Gravedad Robada':'def','Túnica – Agilidad del Zorro Gris':'mov',
+  // --- Garison: rasgos ---
+  'Ataque Furtivo':'atk','Manos Rápidas':'util','Talento Seguro':'util','Evasión':'def',
+  'Esquiva Asombrosa':'def','Emboscada Mágica':'ctrl','Sentido Ciego':'util',
+  'Mente Escurridiza':'def','Afortunado':'util','Actor':'util','Ladrón de Conjuros':'ctrl',
+  'Estallido Arcano Gélido':'atk','Conocimiento del Helheim':'util',
+  'Elusivo':'def','Golpe de Suerte':'util',
+  // --- Garison: conjuros ---
+  'Mano de Mago':'util','Mensaje':'util','Toque Gélido':'atk',
+  'Disfrazarse':'stl','Nube Brumosa':'ctrl','Escudo':'def',
+  'Invisibilidad':'stl','Paso Brumoso':'mov','Hoja Sombría':'atk','Imagen Múltiple':'def',
+  'Sugestión':'ctrl','Fuerza Fantasmal':'ctrl',
+  'Imagen Mayor':'ctrl','Patrón Hipnótico':'ctrl',
+  'Invisibilidad Mayor':'stl','Puerta Dimensional':'mov'
+};
+
+function catOf(item) {
+  const name = typeof item === 'string' ? item : item.name;
+  return (typeof item === 'object' && item.cat) || CAT_BY_NAME[name] || 'util';
+}
+function catBadge(key) {
+  const c = CATS[key] || CATS.util;
+  return `<span class="cat-badge" style="color:${c.color};border-color:${c.color}44;background:${c.color}1a">${c.icon} ${c.label}</span>`;
+}
+function catOptions(sel) {
+  return Object.entries(CATS).map(([k, c]) =>
+    `<option value="${k}"${k === sel ? ' selected' : ''}>${c.icon} ${c.label}</option>`).join('');
+}
+
+// Active category filter per list (not persisted - it is a combat-time lens).
+const catFilter = {};
+function setCatFilter(key, cat) {
+  catFilter[key] = catFilter[key] === cat ? null : cat;
+  if (key === 'z-pow') renderPowers(); else renderAbilities(key.replace('-abil', ''));
+}
+function catChips(key, items) {
+  const present = [...new Set(items.map(catOf))]
+    .sort((a, b) => Object.keys(CATS).indexOf(a) - Object.keys(CATS).indexOf(b));
+  const active = catFilter[key];
+  return `<div class="cat-chips">` + present.map(k => {
+    const c = CATS[k];
+    const on = active === k;
+    return `<button class="cat-chip${on ? ' on' : ''}" style="${on ? `background:${c.color};border-color:${c.color}` : `color:${c.color};border-color:${c.color}55`}" onclick="setCatFilter('${key}','${k}')">${c.icon} ${c.label}</button>`;
+  }).join('') + (active ? `<button class="cat-chip" onclick="setCatFilter('${key}','${active}')">✕ todo</button>` : '') + `</div>`;
 }
 
 // ===== FINDER =====
@@ -891,12 +1036,17 @@ function renderAbilities(ch) {
   const el = document.getElementById(ch+'-abilities');
   const abs = state[ch].abilities;
   const q = finderQuery(ch+'-abil-finder');
-  const rows = abs.map((a, i) => ({a, i})).filter(({a}) => !q || norm(a.name + ' ' + a.desc).includes(q));
-  if (!rows.length) { el.innerHTML = `<div class="finder-empty">Sin resultados para "${q}"</div>`; return; }
-  el.innerHTML = rows.map(({a, i}) => `
+  const cf = catFilter[ch+'-abil'];
+  const rows = abs.map((a, i) => ({a, i}))
+    .filter(({a}) => !q || norm(a.name + ' ' + a.desc).includes(q))
+    .filter(({a}) => !cf || catOf(a) === cf);
+  const chips = catChips(ch+'-abil', abs);
+  if (!rows.length) { el.innerHTML = chips + `<div class="finder-empty">Sin resultados</div>`; return; }
+  el.innerHTML = chips + rows.map(({a, i}) => `
     <div class="ability-item">
       <div class="ability-top">
         <span class="ability-name">${highlight(a.name, q)}</span>
+        ${catBadge(catOf(a))}
         <button class="btn-del" onclick="removeAbility('${ch}',${i})">×</button>
       </div>
       <div class="ability-desc">${highlight(a.desc, q)}</div>
@@ -963,6 +1113,17 @@ function renderAttacksG() {
     </div>
 
     <div class="attack-card">
+      <div class="attack-name">💥 Sobrecarga</div>
+      <div class="attack-desc">Descarga total del traje</div>
+      <div class="attack-formula">160 + 24d10</div>
+      <div class="attack-controls">
+        <button class="btn-roll btn-roll-g" onclick="rollSobrecarga(false)">💥 Sobrecargar</button>
+        <button class="btn-roll btn-roll-g" onclick="rollSobrecarga(true)" title="Todos los dados x2">💢 Crítico</button>
+      </div>
+      <div class="roll-result" id="sobrecarga-result"></div>
+    </div>
+
+    <div class="attack-card">
       <div class="attack-name">🔮 Estallido Arcano Gélido</div>
       <div class="attack-desc">Truco. Nv.17: 4 rayos de 1d10 frío a 120 pies. Ataque: Car+Comp.</div>
       <div class="attack-formula">4 × 1d10 daño frío</div>
@@ -981,8 +1142,8 @@ function renderAttacksZ() {
   const el = document.getElementById('z-attacks');
   el.innerHTML = `
     <div class="atk-roll-banner">
-      <span class="atk-roll-label">🎯 Tirada de Ataque</span>
-      <span class="atk-roll-formula">1d20 + 13</span>
+      <span class="atk-roll-label">🎯 Tirada de Ataque (Bastón)</span>
+      <span class="atk-roll-formula pill-edit" onclick="editCombat('z','atkMisc')" title="DES + competencia + legendario +5 + bonus extra (click para editar el extra)">1d20 + ${zAtkBonus()}</span>
       <button class="btn-roll btn-roll-z" onclick="rollAtkZ()">Lanzar</button>
       <span class="atk-roll-result" id="z-atk-roll-total">—</span>
       <span class="atk-roll-breakdown" id="z-atk-roll-bd"></span>
@@ -990,31 +1151,54 @@ function renderAttacksZ() {
 
     <div class="attack-card">
       <div class="attack-name">🪄 Bastón del Zorro Gris</div>
-      <div class="attack-desc">Arma principal · Staff Master (finura, 1d8/1d10)</div>
+      <div class="attack-desc">Arma legendaria · sutil, versátil · mágica (ignora resistencias a contundente) · +5 legendario al ataque y al daño</div>
       <div class="attack-formula" id="z-baston-formula"></div>
       <div class="attack-controls">
-        <button class="btn-roll btn-roll-z" onclick="rollBaston()">🎲 Daño</button>
-        <label class="atk-opt"><input type="checkbox" id="z-baston-d10" ${iceOn('z') ? 'checked' : ''} onchange="toggleOptDie('z', 'bastonD10', this.checked)"> +1d10</label>
+        <button class="btn-roll btn-roll-z" onclick="rollBaston({})">🎲 Daño</button>
+        <button class="btn-roll btn-roll-z" onclick="rollBaston({crit:true})" title="Todos los dados x2">💥 Crítico</button>
+        <button class="btn-roll btn-roll-z btn-icon" onclick="editCombat('z','atkMisc')" title="Bonus extra al ataque y al daño">⚙</button>
+        <label class="atk-opt"><input type="checkbox" id="z-baston-vers" ${state.z.bastonVers ? 'checked' : ''} onchange="toggleBaston('bastonVers', this.checked)"> a dos manos (1d12)</label>
+        <label class="atk-opt"><input type="checkbox" id="z-baston-elec" ${state.z.bastonElec ? 'checked' : ''} onchange="toggleBaston('bastonElec', this.checked)" title="Mango Electrocutador · 1 vez por turno"> +1d8 eléctrico</label>
+        <label class="atk-opt"><input type="checkbox" id="z-baston-sonic" ${state.z.bastonSonic ? 'checked' : ''} onchange="toggleBaston('bastonSonic', this.checked)" title="Maestro: gasta 1 PF para maximizar el trueno y sumar una carga más"> Sónico potenciado (1 PF)</label>
+      </div>
+      <div class="descarga-controls">
+        <span class="descarga-label">🔊 Cargas de reverberación:</span>
+        <button class="btn-roll btn-roll-z btn-icon" onclick="changeReverb(-1)">−</button>
+        <span class="descarga-label" style="color:var(--accent-z);font-weight:700" id="z-reverb">0</span>
+        <button class="btn-roll btn-roll-z btn-icon" onclick="changeReverb(1)">+</button>
+        <button class="btn-roll btn-roll-z btn-icon" onclick="changeReverb(0)" title="Reiniciar">↺</button>
       </div>
       <div class="roll-result" id="z-atk-baston"></div>
+      <details class="rules">
+        <summary>📜 Habilidades del Bastón</summary>
+        <ul>
+          <li><b>Golpe Sónico:</b> todos los ataques causan daño de trueno extra y añaden <b>2 cargas de reverberación</b>. Como maestro, gasta <b>1 PF</b> por ataque para hacer máximo el daño de trueno y sumar una carga más (3).</li>
+          <li><b>Barrido Astuto</b> (1/combate): barrido a todos los enemigos a 5 pies; salvación de Fuerza contra tu <b>CD de Destreza (<span id="z-dex-dc"></span>)</b> o derribados. Maestro: <b>3 PF</b> para que el viento cree copias y abarque una esfera de 15 pies.</li>
+          <li><b>Gancho de Vara</b> (1/combate): levanta por el aire a un enemigo mediano o menor, que queda derribado; salvación de Fuerza contra tu CD de Destreza para evitarlo. Maestro: <b>2 PF</b> para elevarlo 30 pies y estrellarlo, <b>+15 de daño</b>.</li>
+          <li><b>Rompeguardias</b> (1/combate): atrae el escudo con el gancho y haz un ataque sin armas <b>con ventaja que ignora la CA del escudo</b>. Maestro: <b>1 PF</b> para deshacerte del escudo por completo si es posible.</li>
+          <li><b>Salto Ágil</b> (1/combate): reacción para subirte al bastón de un salto y evitar por completo un efecto que sólo se desplace por el suelo.</li>
+          <li><b>Surfista de Vendavales:</b> trata las corrientes de viento muy fuertes como superficies sólidas; puedes desplazarte por ellas o usarlas como apoyo.</li>
+          <li><b>Mango Electrocutador</b> (1/turno): electrocuta un ataque que ya ha impactado para causar <b>+1d8 eléctrico</b> y <b>eliminar las reacciones</b> del enemigo.</li>
+        </ul>
+      </details>
     </div>
 
     <div class="attack-card">
       <div class="attack-name">⚔ Espada Corta</div>
-      <div class="attack-formula">1d6+3 · Ataque con finura</div>
+      <div class="attack-formula">1d6+${mod(state.z.stats.dex)} · Ataque con finura</div>
       <div class="attack-controls">
-        <button class="btn-roll btn-roll-z" onclick="rollSimple('1d6+3','Espada Corta','z-atk-sc')">🎲 Daño</button>
-        <button class="btn-roll btn-roll-z" onclick="rollSimple('1d6+3','Espada Corta x2 (doble)','z-atk-sc',2)">x2</button>
+        <button class="btn-roll btn-roll-z" onclick="rollSimple('1d6+${mod(state.z.stats.dex)}','Espada Corta','z-atk-sc')">🎲 Daño</button>
+        <button class="btn-roll btn-roll-z" onclick="rollSimple('1d6+${mod(state.z.stats.dex)}','Espada Corta x2 (doble)','z-atk-sc',2)">x2</button>
       </div>
       <div class="roll-result" id="z-atk-sc"></div>
     </div>
 
     <div class="attack-card">
       <div class="attack-name">🗡 Daga</div>
-      <div class="attack-formula">1d4+3 · Una tiene cum</div>
+      <div class="attack-formula">1d4+${mod(state.z.stats.dex)} · Una tiene cum</div>
       <div class="attack-controls">
-        <button class="btn-roll btn-roll-z" onclick="rollSimple('1d4+3','Daga','z-atk-dg')">🎲 Daño</button>
-        <button class="btn-roll btn-roll-z" onclick="rollSimple('1d4+3','Daga x2','z-atk-dg',2)">x2</button>
+        <button class="btn-roll btn-roll-z" onclick="rollSimple('1d4+${mod(state.z.stats.dex)}','Daga','z-atk-dg')">🎲 Daño</button>
+        <button class="btn-roll btn-roll-z" onclick="rollSimple('1d4+${mod(state.z.stats.dex)}','Daga x2','z-atk-dg',2)">x2</button>
       </div>
       <div class="roll-result" id="z-atk-dg"></div>
     </div>
@@ -1038,18 +1222,19 @@ function renderSpells() {
     <div class="spell-level">
       <div class="spell-level-header"><span class="spell-level-label">Trucos</span></div>
       <div class="spell-names">
-        ${['Mano de Mago','Mensaje','Toque Gélido'].map(s=>`<span class="spell-tag">${s}</span>`).join('')}
+        ${['Mano de Mago','Mensaje','Toque Gélido'].map(s=>`<span class="spell-tag">${s} ${catBadge(catOf(s))}</span>`).join('')}
       </div>
     </div>
-    ${[1,2,3].map(lvl => {
+    ${[1,2,3,4].map(lvl => {
       const d = ss[lvl];
       const slots = Array(d.total).fill(0).map((_,i) =>
         `<div class="slot ${i < d.total - d.used ? 'avail' : 'used'}" onclick="toggleSlot('g',${lvl},${i})"></div>`
       ).join('');
       const spellsForLevel = {
-        1:['Disfrazarse','Sirviente Invisible','Ráfaga de Viento','Nube Brumosa'],
-        2:['Sugestión','Corona de Locura','Fuerza Fantasmal','Imagen Múltiple'],
-        3:['Imagen Mayor','Patrón Hipnótico']
+        1:['Disfrazarse','Nube Brumosa','Escudo'],
+        2:['Invisibilidad','Paso Brumoso','Hoja Sombría','Imagen Múltiple','Sugestión','Fuerza Fantasmal'],
+        3:['Imagen Mayor','Patrón Hipnótico'],
+        4:['Invisibilidad Mayor','Puerta Dimensional']
       };
       return `
         <div class="spell-level">
@@ -1060,7 +1245,7 @@ function renderSpells() {
             <button class="btn-add" style="font-size:11px;padding:2px 8px" onclick="restoreSlots('g',${lvl})">Reset</button>
           </div>
           <div class="spell-names">
-            ${spellsForLevel[lvl].map(s=>`<span class="spell-tag">${s}</span>`).join('')}
+            ${spellsForLevel[lvl].map(s=>`<span class="spell-tag">${s} ${catBadge(catOf(s))}</span>`).join('')}
           </div>
         </div>
       `;
@@ -1071,14 +1256,17 @@ function renderSpells() {
 function renderPowers() {
   const el = document.getElementById('z-powers');
   const powers = state.z.powers;
-  el.innerHTML = powers.map((p, i) => `
+  const cf = catFilter['z-pow'];
+  el.innerHTML = catChips('z-pow', powers) + powers.map((p, i) => (cf && catOf(p) !== cf) ? '' : `
     <div class="power-card">
       <div class="power-header" onclick="togglePower(${i})">
         <span class="power-title">${p.name}</span>
+        ${catBadge(catOf(p))}
         ${p.cost > 0 ? `<span class="power-cost">${p.cost} PF</span>` : '<span class="power-cost">0 PF</span>'}
         <span style="color:var(--muted);font-size:11px;margin-left:6px">${p.time||''}</span>
         <span class="power-flash" id="power-flash-${i}"></span>
         ${p.cost > 0 ? `<button class="btn-cast" onclick="event.stopPropagation(); castPower(${i})" title="Usar (−${p.cost} PF)">⚡ Usar</button>` : ''}
+        ${p.name === 'Revitalize' ? `<button class="btn-cast" onclick="event.stopPropagation(); revitalizeExhaustion(${i})" title="Eliminar niveles de agotamiento · 2 PF por nivel">🩹 Agotamiento</button>` : ''}
         <span id="power-chevron-${i}" style="color:var(--muted);margin-left:4px">▼</span>
       </div>
       <div class="power-body" id="power-body-${i}">
@@ -1213,7 +1401,8 @@ function confirmAddAbility() {
   const name = document.getElementById('ability-name-input').value.trim();
   const desc = document.getElementById('ability-desc-input').value.trim();
   if (!name) return;
-  state[modalAbilChar].abilities.push({ name, desc });
+  const cat = document.getElementById('ability-cat-input').value;
+  state[modalAbilChar].abilities.push({ name, desc, cat });
   saveState(); renderAbilities(modalAbilChar);
   closeModal('modal-ability');
 }
@@ -1232,47 +1421,56 @@ function confirmAddPower() {
   const time = document.getElementById('power-time-input').value.trim();
   const desc = document.getElementById('power-desc-input').value.trim();
   if (!name) return;
-  state.z.powers.push({ name, cost, time, desc });
+  const cat = document.getElementById('power-cat-input').value;
+  state.z.powers.push({ name, cost, time, desc, cat });
   saveState(); renderPowers();
   closeModal('modal-power');
 }
 
-let editStatChar = '', editStatKey = '', editStatKind = 'stat';
-const COMBAT_LABELS = { ac: 'CA', spd: 'Velocidad (pies)' };
-function openStatModal(title, value, min, max) {
+const COMBAT_LABELS = { ac: 'CA', spd: 'Velocidad (pies)', atkMisc: 'Bonus extra al ataque',
+  acArmor: 'Bonus de CA por ropa y objetos' };
+const PROFILE_LABELS = { level: 'Nivel', xp: 'Puntos de experiencia' };
+
+let editTarget = null; // { obj, key, after }
+function openNumEdit(title, obj, key, min, max, after) {
+  editTarget = { obj, key, after };
   const input = document.getElementById('modal-stat-val');
   document.getElementById('modal-stat-title').textContent = title;
-  input.min = min; input.max = max; input.value = value;
+  input.min = min; input.max = max; input.value = obj[key];
   openModal('modal-stat');
   setTimeout(() => input.select(), 100);
-}
-function editStat(ch, key) {
-  editStatChar = ch; editStatKey = key; editStatKind = 'stat';
-  openStatModal(`Editar ${STAT_LABELS[key]}`, state[ch].stats[key], 1, 30);
-}
-function editCombat(ch, key) {
-  editStatChar = ch; editStatKey = key; editStatKind = 'combat';
-  openStatModal(`Editar ${COMBAT_LABELS[key]}`, state[ch].combat[key], 0, 999);
 }
 function confirmEditStat() {
   const input = document.getElementById('modal-stat-val');
   const val = parseInt(input.value);
-  if (!isNaN(val) && val >= +input.min && val <= +input.max) {
-    if (editStatKind === 'combat') {
-      state[editStatChar].combat[editStatKey] = val;
-      saveState();
-      renderCombat(editStatChar);
-    } else {
-      state[editStatChar].stats[editStatKey] = val;
-      saveState();
-      renderStats(editStatChar);
-      renderCombat(editStatChar);
-      renderSkills(editStatChar);
-      renderSaves(editStatChar);
-      if (editStatChar === 'z') renderAttacksZ(); else renderAttacksG();
-    }
+  if (editTarget && !isNaN(val) && val >= +input.min && val <= +input.max) {
+    editTarget.obj[editTarget.key] = val;
+    saveState();
+    editTarget.after();
   }
   closeModal('modal-stat');
+}
+
+function editStat(ch, key) {
+  openNumEdit(`Editar ${STAT_LABELS[key]}`, state[ch].stats, key, 1, 40, () => {
+    renderStats(ch); renderCombat(ch); renderSkills(ch); renderSaves(ch);
+    ch === 'z' ? renderAttacksZ() : renderAttacksG();
+  });
+}
+function editCombat(ch, key) {
+  openNumEdit(`Editar ${COMBAT_LABELS[key]}`, state[ch].combat, key, 0, 999, () => {
+    renderCombat(ch);
+    ch === 'z' ? renderAttacksZ() : renderAttacksG();
+  });
+}
+function editProfile(ch, key) {
+  if (key === 'hd') { // free text, e.g. "20d8"
+    const hd = prompt('Dados de golpe (ej: 20d8):', state[ch].profile.hd);
+    if (hd) { state[ch].profile.hd = hd.trim(); saveState(); renderHeader(ch); }
+    return;
+  }
+  openNumEdit(`Editar ${PROFILE_LABELS[key]}`, state[ch].profile, key, key === 'level' ? 1 : 0,
+    key === 'level' ? 20 : 9999999, () => { renderAll(); });
 }
 
 function openModal(id) { document.getElementById(id).classList.add('open'); }
@@ -1293,6 +1491,27 @@ function powerFeedback(i, msg, color) {
   f.style.color = color; f.style.opacity = 1; f.textContent = msg;
   clearTimeout(powerFlashTimers[i]);
   powerFlashTimers[i] = setTimeout(() => { f.style.opacity = 0; }, 3500);
+}
+
+function revitalizeExhaustion(i) {
+  const raw = prompt('¿Cuántos niveles de agotamiento quieres eliminar? (2 PF por nivel)', '1');
+  if (raw === null) return;
+  const lv = parseInt(raw);
+  if (isNaN(lv) || lv < 1) return;
+  if (lv > 6) { powerFeedback(i, '❌ El agotamiento sólo llega a 6 niveles', 'var(--red)'); return; }
+  const cost = lv * 2;
+  const cap = state.z.profile.level; // no more Force Points than your Jedi level in one use
+  if (cost > cap) {
+    powerFeedback(i, `❌ ${cost} PF supera el tope de ${cap} PF por uso`, 'var(--red)');
+    return;
+  }
+  if (state.z.fp.current < cost) {
+    powerFeedback(i, `❌ Sin PF (necesitas ${cost}, tienes ${state.z.fp.current})`, 'var(--red)');
+    return;
+  }
+  state.z.fp.current -= cost;
+  saveState(); renderFP();
+  powerFeedback(i, `✓ −${lv} nivel${lv > 1 ? 'es' : ''} de agotamiento · −${cost} PF → ${state.z.fp.current}/${state.z.fp.max}`, 'var(--accent-z)');
 }
 
 function castPower(i) {
@@ -1368,24 +1587,32 @@ function showRollResult(elId, label, total, breakdown) {
 // Damage: 3d6 + 5 (legendary enchantment) + DES. Ice/sneak dice are configurable and persisted.
 const MITH_LEGENDARY = 5;
 function mithCfg() {
-  if (!state.g.mithlith) state.g.mithlith = { ice: '1d10', sneak: '9d6' };
+  if (!state.g.mithlith) state.g.mithlith = { ice: '1d10' };
   return state.g.mithlith;
 }
+// Sneak attack scales with rogue level: ceil(level / 2) d6.
+function sneakDice() { return `${Math.ceil(state.g.profile.level / 2)}d6`; }
 function mithBase() { return `3d6+${MITH_LEGENDARY + mod(state.g.stats.dex)}`; }
-function mithAtkBonus() { return mod(state.g.stats.dex) + PROF_BONUS.g + MITH_LEGENDARY; }
+function mithAtkBonus() { return mod(state.g.stats.dex) + profBonus('g') + MITH_LEGENDARY; }
 
 // Optional dice toggles (persisted in state; missing key = enabled)
-function iceOn(c) { return c === 'g' ? state.g.mythlyfIce !== false : state.z.bastonD10 !== false; }
+function iceOn(c) { return state.g.mythlyfIce !== false; }
 function toggleOptDie(c, key, on) {
   state[c][key] = on;
   saveState();
-  if (c === 'g') updateMythlyfFormula(); else updateBastonFormula();
+  updateMythlyfFormula();
+}
+function toggleBaston(key, on) { state.z[key] = on; saveState(); updateBastonFormula(); }
+function changeReverb(delta) {
+  state.z.reverb = delta === 0 ? 0 : Math.max(0, (state.z.reverb || 0) + delta);
+  saveState();
+  document.getElementById('z-reverb').textContent = state.z.reverb;
 }
 function updateMythlyfFormula() {
   const el = document.getElementById('g-mythlyf-formula');
   if (!el) return;
   const dex = mod(state.g.stats.dex);
-  el.innerHTML = `3d6 + ${MITH_LEGENDARY} (legendario) + DES(${fmtBonus(dex)}) = <b>${mithBase()}</b> + <span class="${iceOn('g') ? '' : 'off'}">${mithCfg().ice} (hielo)</span> · Furtivo: +${mithCfg().sneak}`;
+  el.innerHTML = `3d6 + ${MITH_LEGENDARY} (legendario) + DES(${fmtBonus(dex)}) = <b>${mithBase()}</b> + <span class="${iceOn('g') ? '' : 'off'}">${mithCfg().ice} (hielo)</span> · Furtivo: +${sneakDice()}`;
 }
 function updateMithAttackFormula() {
   const el = document.getElementById('g-atk-formula');
@@ -1393,7 +1620,16 @@ function updateMithAttackFormula() {
 }
 function updateBastonFormula() {
   const el = document.getElementById('z-baston-formula');
-  if (el) el.innerHTML = `1d12 + 9 + 2d8 + <span class="${iceOn('z') ? '' : 'off'}">1d10</span>`;
+  if (!el) return;
+  const base = state.z.bastonVers ? '1d12' : '1d10';
+  const thunder = state.z.bastonSonic ? '12 (máx)' : '1d12';
+  el.innerHTML = `${base} + ${bastonFlat()} + ${thunder} trueno` +
+    (state.z.bastonElec ? ' + 1d8 eléctrico' : '') +
+    ` <span style="color:var(--muted)">· legendario +${BASTON_LEGENDARY} · DES ${fmtMod(state.z.stats.dex)} · extra +${state.z.combat.atkMisc || 0}</span>`;
+  const dc = document.getElementById('z-dex-dc');
+  if (dc) dc.textContent = zDexDC();
+  const rv = document.getElementById('z-reverb');
+  if (rv) rv.textContent = state.z.reverb || 0;
 }
 
 // Doubles every die in a formula (crit), leaving flat modifiers untouched.
@@ -1416,7 +1652,7 @@ function rollMythlyf(opts = {}) {
   if (iceOn('g')) add('Hielo', dice(cfg.ice));
   if (sneak) {
     // Ambush: automatic crit (dice x2) AND sneak attack doubled on top of that
-    add(ambush ? 'Furtivo x2' : 'Furtivo', dice(ambush ? doubleDice(cfg.sneak) : cfg.sneak));
+    add(ambush ? 'Furtivo x2' : 'Furtivo', dice(ambush ? doubleDice(sneakDice()) : sneakDice()));
   }
   const label = ambush ? 'Mithlith · Emboscada (crít. + furtivo x2)'
     : crit && sneak ? 'Mithlith · Crítico furtivo'
@@ -1434,8 +1670,6 @@ function openEditMythlyf() {
   const cfg = mithCfg();
   const ice = prompt('Daño hielo (ej: 1d10):', cfg.ice);
   if (ice) cfg.ice = ice.trim();
-  const stl = prompt('Dados de ataque furtivo (ej: 9d6):', cfg.sneak);
-  if (stl) cfg.sneak = stl.trim();
   saveState();
   renderAttacksG();
 }
@@ -1461,6 +1695,14 @@ function rollDescarga() {
   const { charges, movement, dmg } = descargaCalc();
   showRollResult('descarga-result', `Descarga (${charges} cargas, ${movement} pies mov)`,
     dmg, `${charges}×10 + floor(${movement}/2) = ${charges*10} + ${Math.floor(movement/2)}`);
+}
+
+function rollSobrecarga(crit) {
+  const f = crit ? '48d10' : '24d10';
+  const r = parseDice(f);
+  const total = 160 + r.total;
+  showRollResult('sobrecarga-result', 'Sobrecarga' + (crit ? ' · Crítico' : ''), total,
+    `160 + ${f} → ${r.breakdown}`);
 }
 
 function rollEAG() {
@@ -1492,26 +1734,64 @@ function rollAtkG() {
     (isCrit ? ` <span class="atk-crit">¡CRÍTICO${stealth ? ' (sigilo)' : ''}!</span>` : r.total === 1 ? ' <span style="color:var(--red)">pifia</span>' : '');
 }
 
+const BASTON_LEGENDARY = 5;
+function zAtkBonus() {
+  return mod(state.z.stats.dex) + profBonus('z') + BASTON_LEGENDARY + (state.z.combat.atkMisc || 0);
+}
+// Flat damage: legendary +5 + DES + any misc bonus (e.g. Pájaros Cantores).
+function bastonFlat() { return BASTON_LEGENDARY + mod(state.z.stats.dex) + (state.z.combat.atkMisc || 0); }
+function zDexDC() { return 8 + profBonus('z') + mod(state.z.stats.dex); }
+
 function rollAtkZ() {
   const r = parseDice('1d20');
-  const total = r.total + 13;
+  const total = r.total + zAtkBonus();
   document.getElementById('z-atk-roll-total').textContent = total;
-  document.getElementById('z-atk-roll-bd').textContent = `d20[${r.total}] +13`;
+  document.getElementById('z-atk-roll-bd').textContent =
+    `d20[${r.total}] +${zAtkBonus()} (DES ${fmtMod(state.z.stats.dex)} · comp. +${profBonus('z')} · legendario +${BASTON_LEGENDARY} · extra +${state.z.combat.atkMisc || 0})`;
   const el = document.getElementById('z-atk-roll-total');
   el.style.color = r.total === 20 ? 'var(--green)' : r.total === 1 ? 'var(--red)' : 'var(--white)';
 }
 
-function rollBaston() {
-  const d12 = parseDice('1d12');
-  const d8x2 = parseDice('2d8');
-  let total = d12.total + 9 + d8x2.total;
-  let breakdown = `1d12[${d12.breakdown}] + 9 + 2d8[${d8x2.breakdown}]`;
-  if (iceOn('z')) {
-    const d10 = parseDice('1d10');
-    total += d10.total;
-    breakdown += ` + 1d10[${d10.breakdown}]`;
+function rollBaston(opts = {}) {
+  const crit = !!opts.crit;
+  const sonic = !!state.z.bastonSonic;
+  if (sonic && state.z.fp.current < 1) {
+    showRollResult('z-atk-baston', 'Bastón · Golpe Sónico', 0, '❌ Sin PF para potenciar el Golpe Sónico (necesitas 1).');
+    return;
   }
-  showRollResult('z-atk-baston', 'Bastón del Zorro Gris', total, breakdown);
+  const dice = f => crit ? doubleDice(f) : f;
+  const parts = [];
+  let total = bastonFlat();
+
+  const base = parseDice(dice(state.z.bastonVers ? '1d12' : '1d10'));
+  total += base.total;
+  parts.push(`Base: ${base.breakdown} + ${bastonFlat()}`);
+
+  // Golpe Sónico: thunder on every hit; maximised for 1 PF.
+  if (sonic) {
+    const maxT = crit ? 24 : 12;
+    total += maxT;
+    parts.push(`Trueno máx: ${maxT}`);
+  } else {
+    const t = parseDice(dice('1d12'));
+    total += t.total;
+    parts.push(`Trueno: ${t.breakdown}`);
+  }
+  if (state.z.bastonElec) {
+    const e = parseDice(dice('1d8'));
+    total += e.total;
+    parts.push(`Eléctrico: ${e.breakdown} · sin reacciones`);
+  }
+
+  const charges = sonic ? 3 : 2;
+  state.z.reverb = (state.z.reverb || 0) + charges;
+  if (sonic) state.z.fp.current -= 1;
+  saveState(); renderFP();
+  document.getElementById('z-reverb').textContent = state.z.reverb;
+
+  parts.push(`+${charges} cargas de reverberación (total ${state.z.reverb})`);
+  if (sonic) parts.push(`−1 PF → ${state.z.fp.current}/${state.z.fp.max}`);
+  showRollResult('z-atk-baston', 'Bastón del Zorro Gris' + (crit ? ' · Crítico' : ''), total, parts.join(' | '));
 }
 
 function rollDagaEsp() {
@@ -1559,6 +1839,8 @@ document.getElementById('eq-name-input').addEventListener('keydown', e => { if(e
 document.getElementById('modal-stat-val').addEventListener('keydown', e => { if(e.key==='Enter') confirmEditStat(); });
 
 // ===== INIT =====
+for (const id of ['ability-cat-input','power-cat-input'])
+  document.getElementById(id).innerHTML = catOptions('util');
 loadState();
 renderAll();
 for (const ch of ['g','z']) {
