@@ -13,6 +13,7 @@
   --accent-g: #7ecfb3;
   --accent-z: #a78bfa;
   --accent-s: #d98c45;
+  --accent-f: #7dd3fc;
   --gold: #f0c060;
   --red: #e05555;
   --green: #4ade80;
@@ -30,6 +31,7 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .char-tab.active-g { color: var(--accent-g); border-bottom-color: var(--accent-g); }
 .char-tab.active-z { color: var(--accent-z); border-bottom-color: var(--accent-z); }
 .char-tab.active-s { color: var(--accent-s); border-bottom-color: var(--accent-s); }
+.char-tab.active-f { color: var(--accent-f); border-bottom-color: var(--accent-f); }
 .sub-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
 .sub-tab { flex: 1; background: var(--panel); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 9px 12px; font-size: 13px; font-weight: 600; letter-spacing: .5px; cursor: pointer; transition: all .2s; }
 .sub-tab:hover { color: var(--text); }
@@ -59,6 +61,7 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .panel-g { border-top: 3px solid var(--accent-g); }
 .panel-z { border-top: 3px solid var(--accent-z); }
 .panel-s { border-top: 3px solid var(--accent-s); }
+.panel-f { border-top: 3px solid var(--accent-f); }
 
 /* HEADER */
 .char-header { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin-bottom: 14px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
@@ -100,6 +103,8 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .btn-roll-z:hover { background: #35255e; }
 .btn-roll-s { background: #3a2a18; color: var(--accent-s); border: 1px solid var(--accent-s); }
 .btn-roll-s:hover { background: #4a361f; }
+.btn-roll-f { background: #16333f; color: var(--accent-f); border: 1px solid var(--accent-f); }
+.btn-roll-f:hover { background: #1e4557; }
 .btn-icon { padding: 5px 8px; font-size: 13px; }
 .btn-cast { padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; background: #2a1a4a; color: var(--accent-z); border: 1px solid var(--accent-z); cursor: pointer; transition: all .15s; }
 .btn-cast:hover { background: #35255e; }
@@ -115,6 +120,10 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .combat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
 .combat-sub { font-size: 11px; color: var(--accent-z); font-weight: 600; margin-top: 3px; }
 .page-s .combat-sub { color: var(--accent-s); }
+.page-f .combat-sub { color: var(--accent-f); }
+.def-row { display: flex; gap: 8px; align-items: baseline; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+.def-row:last-child { border-bottom: none; }
+.def-tag { font-weight: 700; min-width: 86px; flex-shrink: 0; }
 
 /* SKILLS */
 .skills-list { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
@@ -289,6 +298,7 @@ mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px;
   <div class="char-tab active-g" id="tab-g" onclick="showChar('g')">⚔ GARISON</div>
   <div class="char-tab" id="tab-z" onclick="showChar('z')">✦ ZANTO</div>
   <div class="char-tab" id="tab-s" onclick="showChar('s')" title="Transformación de Garison">🦖 SPINO</div>
+  <div class="char-tab" id="tab-f" onclick="showChar('f')" title="Elemental menor de aire">🧚 HADA</div>
   <div class="backup-bar">
     <button class="backup-btn" onclick="exportState()" title="Descargar copia de seguridad (JSON)">💾 <span>Backup</span></button>
     <button class="backup-btn" onclick="document.getElementById('import-file').click()" title="Restaurar desde una copia de seguridad">📂 <span>Restaurar</span></button>
@@ -565,6 +575,78 @@ mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px;
   </div>
 </div>
 
+<!-- HADA SURCAVIENTOS (elemental menor de aire) -->
+<div class="char-page page-f" id="page-f">
+  <div class="char-header panel-f" style="border-radius:10px;border:1px solid var(--border);">
+    <div>
+      <div class="char-name" style="color:var(--accent-f)">Hada Surcavientos</div>
+      <div class="char-info">Elemental menor de aire · Feérico, Elemental · Típicamente Caótico Bueno</div>
+      <div class="char-meta">
+        <span class="meta-pill">Desafío <span id="f-level"></span></span>
+        <span class="meta-pill">Pasiva: <span id="f-passive"></span></span>
+        <span class="meta-pill">Prof: <span id="f-prof"></span></span>
+        <span class="meta-pill">Lenguajes: Común</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="panel panel-f">
+      <div class="section-title">Estadísticas</div>
+      <div class="stats-grid" id="f-stats"></div>
+    </div>
+
+    <div class="panel panel-f">
+      <div class="section-title">Combate</div>
+      <div class="combat-stats" style="margin-bottom:10px">
+        <div class="combat-box editable" onclick="editCombat('f','ac')"><div class="combat-val" id="f-ac"></div><div class="combat-label">CA</div></div>
+        <div class="combat-box"><div class="combat-val" id="f-init"></div><div class="combat-label">Iniciativa</div></div>
+        <div class="combat-box editable" onclick="editCombat('f','spd')"><div class="combat-val" id="f-spd"></div><div class="combat-label">Velocidad</div></div>
+      </div>
+      <div class="hp-display">
+        <div class="hp-current" id="f-hp-cur"></div>
+        <div class="hp-max">/ <span id="f-hp-max"></span> PG máx · Temp: <span id="f-hp-temp">0</span></div>
+      </div>
+      <div class="hp-controls" style="margin-top:10px">
+        <input class="hp-input" id="f-hp-amt" type="number" min="1" value="1" placeholder="Amt">
+        <button class="btn btn-heal" onclick="changeHP('f','heal')">+ Curar</button>
+        <button class="btn btn-dmg" onclick="changeHP('f','dmg')">- Daño</button>
+      </div>
+      <div class="hp-controls" style="margin-top:6px">
+        <input class="hp-input" id="f-temp-amt" type="number" min="0" value="0" placeholder="Temp">
+        <button class="btn btn-add" onclick="setTempHP('f')">Set Temp HP</button>
+        <button class="btn btn-add" onclick="setMaxHP('f')">Set Máx</button>
+      </div>
+    </div>
+
+    <div class="panel panel-f">
+      <div class="section-title">Defensas</div>
+      <div class="def-row"><span class="def-tag" style="color:var(--red)">Inmune</span><span>Contundente · Cortante · Perforante</span></div>
+      <div class="def-row"><span class="def-tag" style="color:#fbbf24">Resistente</span><span>Fuerza · Fuego</span></div>
+      <div class="def-row"><span class="def-tag" style="color:var(--green)">Vulnerable</span><span>Eléctrico · Frío</span></div>
+      <div class="def-row"><span class="def-tag" style="color:var(--accent-f)">Condiciones</span><span>Inmune a Envenenado y Dormido</span></div>
+      <div class="section-title" style="margin-top:14px">Tiradas de Salvación</div>
+      <div class="saves-grid" id="f-saves"></div>
+    </div>
+
+    <div class="panel panel-f" style="grid-column: span 2">
+      <div class="section-title">Acciones</div>
+      <div id="f-attacks"></div>
+    </div>
+
+    <div class="panel panel-f">
+      <div class="section-title">Habilidades</div>
+      <div class="skills-list" id="f-skills"></div>
+    </div>
+
+    <div class="panel panel-f full">
+      <div class="section-title">Rasgos <button class="btn btn-add" onclick="openAddAbility('f')">+ Añadir</button></div>
+      <input class="finder" id="f-abil-finder" type="search" placeholder="🔍 Buscar rasgo…" oninput="renderAbilities('f')">
+      <div id="f-abilities"></div>
+    </div>
+  </div>
+</div>
+
 <!-- DICE TRAY -->
 <div class="dice-tray">
   <h4>🎲 Bandeja de Dados</h4>
@@ -649,6 +731,8 @@ mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px;
 
 <script>
 // ===== DEFAULT DATA =====
+const CHARS = ['g','z','s','f'];
+
 const DEFAULTS = {
   g: {
     profile: { level:20, xp:226140, hd:'20d8' },
@@ -713,6 +797,17 @@ const DEFAULTS = {
       {name:"Mantener la Respiración",desc:"Puede mantener la respiración durante 1 hora."},
       {name:"Tamaño Gigantesco",desc:"Ocupa un espacio de 20×20 pies."},
       {name:"Lenguajes",desc:"Los lenguajes que supiera antes de transformarse."}
+    ]
+  },
+  f: {
+    profile: { level:1, hd:'—' },
+    stats: { str:6, dex:12, con:8, int:14, wis:16, cha:16 },
+    combat: { ac:16, spd:35 },
+    hp: { max:12, current:12, temp:0 },
+    masasUsed: false,
+    abilities: [
+      {name:"Criatura Feérica",desc:"Cuenta como feérica para conjuros y otros efectos. Además no puede ser dormida."},
+      {name:"Surcavientos",desc:"La distancia que recorre deja una pequeña corriente en su dirección durante ese turno. Las criaturas que se muevan a favor se mueven un 50% más rápido; las que se muevan en contra, un 50% más lento."}
     ]
   },
   z: {
@@ -799,9 +894,9 @@ function loadState() {
     if (saved) state = JSON.parse(saved);
     else resetState();
   } catch(e) { resetState(); }
-  if (!state.s) state.s = JSON.parse(JSON.stringify(DEFAULTS.s));
-  for (const ch of ['g','z','s']) {
+  for (const ch of CHARS) {
     const d = DEFAULTS[ch];
+    if (!state[ch]) state[ch] = JSON.parse(JSON.stringify(d));
     if (!state[ch].combat) state[ch].combat = JSON.parse(JSON.stringify(d.combat));
     if (!state[ch].profile) state[ch].profile = JSON.parse(JSON.stringify(d.profile));
     for (const [k, v] of Object.entries(d.combat))
@@ -825,11 +920,8 @@ function loadState() {
 }
 
 function resetState() {
-  state = {
-    g: JSON.parse(JSON.stringify(DEFAULTS.g)),
-    z: JSON.parse(JSON.stringify(DEFAULTS.z)),
-    s: JSON.parse(JSON.stringify(DEFAULTS.s))
-  };
+  state = {};
+  for (const ch of CHARS) state[ch] = JSON.parse(JSON.stringify(DEFAULTS[ch]));
 }
 
 function saveState() {
@@ -904,6 +996,7 @@ const SKILL_DATA = {
 };
 
 SKILL_DATA.s = SKILL_DATA.z.map(x => ({ ...x, prof: x.name === 'Percepción' ? 1 : 0 }));
+SKILL_DATA.f = SKILL_DATA.z.map(x => ({ ...x, prof: 0 }));
 
 const SAVE_DATA = {
   g: [{name:'FUE',key:'str',prof:0},{name:'DES',key:'dex',prof:1},{name:'CON',key:'con',prof:0},
@@ -911,7 +1004,9 @@ const SAVE_DATA = {
   z: [{name:'FUE',key:'str',prof:0},{name:'DES',key:'dex',prof:1},{name:'CON',key:'con',prof:0},
        {name:'INT',key:'int',prof:1},{name:'SAB',key:'wis',prof:1},{name:'CAR',key:'cha',prof:0}],
   s: [{name:'FUE',key:'str',prof:1},{name:'DES',key:'dex',prof:0},{name:'CON',key:'con',prof:0},
-       {name:'INT',key:'int',prof:0},{name:'SAB',key:'wis',prof:0},{name:'CAR',key:'cha',prof:0}]
+       {name:'INT',key:'int',prof:0},{name:'SAB',key:'wis',prof:0},{name:'CAR',key:'cha',prof:0}],
+  f: [{name:'FUE',key:'str',prof:0},{name:'DES',key:'dex',prof:0},{name:'CON',key:'con',prof:0},
+       {name:'INT',key:'int',prof:0},{name:'SAB',key:'wis',prof:1},{name:'CAR',key:'cha',prof:1}]
 };
 
 function skillValue(ch, s) {
@@ -930,17 +1025,15 @@ function renderHeader(ch) {
 }
 
 function renderAll() {
-  renderHeader('g'); renderHeader('z'); renderHeader('s');
-  renderStats('g'); renderStats('z'); renderStats('s');
-  renderCombat('g'); renderCombat('z'); renderCombat('s');
-  renderHP('g'); renderHP('z'); renderHP('s');
-  renderSkills('g'); renderSkills('z'); renderSkills('s');
-  renderSaves('g'); renderSaves('z'); renderSaves('s');
+  for (const ch of CHARS) {
+    renderHeader(ch); renderStats(ch); renderCombat(ch); renderHP(ch);
+    renderSkills(ch); renderSaves(ch); renderAbilities(ch);
+  }
   renderEquipment('g'); renderEquipment('z');
-  renderAbilities('g'); renderAbilities('z'); renderAbilities('s');
   renderAttacksG();
   renderAttacksZ();
   renderAttacksS();
+  renderAttacksF();
   renderFP();
   renderPowers();
   renderSpells();
@@ -1061,6 +1154,8 @@ const CAT_BY_NAME = {
   'Túnica – Revestimiento de Hierro':'def','Túnica – Pies de Brisa':'mov',
   'Túnica – Capa Escurridiza':'stl','Túnica – Paso Gris':'mov',
   'Túnica – Gravedad Robada':'def','Túnica – Agilidad del Zorro Gris':'mov',
+  // --- Hada Surcavientos ---
+  'Criatura Feérica':'util','Surcavientos':'mov',
   // --- Spinosaurus ---
   'Transformación':'buff','Maldición de Fruta del Diablo':'util','Presencia Aterradora':'ctrl',
   'Monstruo de Asedio':'atk','Mantener la Respiración':'util','Tamaño Gigantesco':'util',
@@ -1441,6 +1536,94 @@ function changeLegendary(delta) {
   document.getElementById('s-legendary').textContent = state.s.legendary;
 }
 
+// Printed on the statblock; DES +1 + comp. +2 does not reconstruct either value.
+const F_ATK = 6, F_DMG = 3;
+function fHealMod() { return mod(state.f.stats.cha); }
+
+function renderAttacksF() {
+  const el = document.getElementById('f-attacks');
+  const h = fHealMod();
+  el.innerHTML = `
+    <div class="atk-roll-banner">
+      <span class="atk-roll-label">🎯 Tirada de Ataque</span>
+      <span class="atk-roll-formula" title="Según el bloque de estadísticas">1d20 + ${F_ATK}</span>
+      <button class="btn-roll btn-roll-f" onclick="rollAtkF()">Lanzar</button>
+      <span class="atk-roll-result" id="f-atk-roll-total">—</span>
+      <span class="atk-roll-breakdown" id="f-atk-roll-bd"></span>
+    </div>
+
+    <div class="attack-card">
+      <div class="attack-name">🌪 Tajo Ventoso</div>
+      <div class="attack-desc">Ataque a distancia sin armas · alcance 5 pies · un objetivo · cortante</div>
+      <div class="attack-formula">2d6 + ${F_DMG}</div>
+      <div class="attack-controls">
+        <button class="btn-roll btn-roll-f" onclick="rollTajo(false)">🎲 Daño</button>
+        <button class="btn-roll btn-roll-f" onclick="rollTajo(true)">💥 Crítico</button>
+      </div>
+      <div class="roll-result" id="f-atk-tajo"></div>
+    </div>
+
+    <div class="attack-card">
+      <div class="attack-name">💚 Palabra Sanadora</div>
+      <div class="attack-desc">Acción adicional · alcance 60 pies · una criatura</div>
+      <div class="attack-formula">1d4 + ${h}</div>
+      <div class="attack-controls">
+        <button class="btn-roll btn-roll-f" onclick="rollCura('1d4','Palabra Sanadora','f-cura')">🎲 Curar</button>
+      </div>
+      <div class="roll-result" id="f-cura"></div>
+    </div>
+
+    <div class="attack-card">
+      <div class="attack-name">💚 Palabra Sanadora de Masas ${state.f.masasUsed ? '<span style="color:var(--red);font-size:12px">· usada</span>' : '<span style="color:var(--green);font-size:12px">· disponible</span>'}</div>
+      <div class="attack-desc">Acción adicional · alcance 60 pies · hasta 6 criaturas · <b>un solo uso por combate</b></div>
+      <div class="attack-formula">3d4 + ${h}</div>
+      <div class="attack-controls">
+        <button class="btn-roll btn-roll-f" onclick="rollMasas()" ${state.f.masasUsed ? 'disabled style="opacity:.4;cursor:not-allowed"' : ''}>🎲 Curar</button>
+        <button class="btn-roll btn-roll-f btn-icon" onclick="resetMasas()" title="Reiniciar al empezar un combate">↺</button>
+      </div>
+      <div class="roll-result" id="f-masas"></div>
+    </div>
+
+    <div class="attack-card">
+      <div class="attack-name">💨 Control del Aire</div>
+      <div class="attack-desc">Usando su acción, elimina del terreno efectos negativos basados en sustancias gaseosas, como <i>nube aniquiladora</i> o <i>nube apestosa</i>.</div>
+    </div>
+  `;
+}
+
+function rollAtkF() {
+  const r = parseDice('1d20');
+  const el = document.getElementById('f-atk-roll-total');
+  el.textContent = r.total + F_ATK;
+  el.style.color = r.total === 20 ? 'var(--green)' : r.total === 1 ? 'var(--red)' : 'var(--white)';
+  document.getElementById('f-atk-roll-bd').textContent = `d20[${r.total}] +${F_ATK}`;
+}
+
+function rollTajo(crit) {
+  const f = crit ? doubleDice('2d6') : '2d6';
+  const r = parseDice(f);
+  showRollResult('f-atk-tajo', 'Tajo Ventoso' + (crit ? ' · Crítico' : ''), r.total + F_DMG,
+    `${f} → ${r.breakdown} + ${F_DMG}`);
+}
+
+function rollCura(dice, name, elId) {
+  const r = parseDice(dice);
+  const h = fHealMod();
+  showRollResult(elId, name, r.total + h, `${dice} → ${r.breakdown} + CAR ${fmtBonus(h)}`);
+}
+
+function rollMasas() {
+  if (state.f.masasUsed) return;
+  rollCura('3d4', 'Palabra Sanadora de Masas', 'f-masas');
+  const res = document.getElementById('f-masas').innerHTML;
+  state.f.masasUsed = true; saveState(); renderAttacksF();
+  document.getElementById('f-masas').innerHTML = res;
+}
+
+function resetMasas() {
+  state.f.masasUsed = false; saveState(); renderAttacksF();
+}
+
 function renderSpells() {
   const el = document.getElementById('g-spells');
   const ss = state.g.spellSlots;
@@ -1519,7 +1702,7 @@ function showView(ch, view) {
 
 function showChar(ch) {
   currentChar = ch;
-  for (const c of ['g','z','s']) {
+  for (const c of CHARS) {
     document.getElementById('page-'+c).classList.toggle('active', c === ch);
     document.getElementById('tab-'+c).className = 'char-tab ' + (c === ch ? 'active-'+c : '');
   }
