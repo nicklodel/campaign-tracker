@@ -12,6 +12,7 @@
   --border: #2e3040;
   --accent-g: #7ecfb3;
   --accent-z: #a78bfa;
+  --accent-s: #d98c45;
   --gold: #f0c060;
   --red: #e05555;
   --green: #4ade80;
@@ -28,6 +29,7 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .char-tab:hover { color: var(--text); }
 .char-tab.active-g { color: var(--accent-g); border-bottom-color: var(--accent-g); }
 .char-tab.active-z { color: var(--accent-z); border-bottom-color: var(--accent-z); }
+.char-tab.active-s { color: var(--accent-s); border-bottom-color: var(--accent-s); }
 .sub-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
 .sub-tab { flex: 1; background: var(--panel); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 9px 12px; font-size: 13px; font-weight: 600; letter-spacing: .5px; cursor: pointer; transition: all .2s; }
 .sub-tab:hover { color: var(--text); }
@@ -56,6 +58,7 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .panel h3 { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
 .panel-g { border-top: 3px solid var(--accent-g); }
 .panel-z { border-top: 3px solid var(--accent-z); }
+.panel-s { border-top: 3px solid var(--accent-s); }
 
 /* HEADER */
 .char-header { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; margin-bottom: 14px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
@@ -95,6 +98,8 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .btn-roll-g:hover { background: #254a3d; }
 .btn-roll-z { background: #2a1a4a; color: var(--accent-z); border: 1px solid var(--accent-z); }
 .btn-roll-z:hover { background: #35255e; }
+.btn-roll-s { background: #3a2a18; color: var(--accent-s); border: 1px solid var(--accent-s); }
+.btn-roll-s:hover { background: #4a361f; }
 .btn-icon { padding: 5px 8px; font-size: 13px; }
 .btn-cast { padding: 4px 10px; border-radius: 5px; font-size: 11px; font-weight: 700; background: #2a1a4a; color: var(--accent-z); border: 1px solid var(--accent-z); cursor: pointer; transition: all .15s; }
 .btn-cast:hover { background: #35255e; }
@@ -109,6 +114,7 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .combat-val { font-size: 24px; font-weight: 700; color: var(--white); }
 .combat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
 .combat-sub { font-size: 11px; color: var(--accent-z); font-weight: 600; margin-top: 3px; }
+.page-s .combat-sub { color: var(--accent-s); }
 
 /* SKILLS */
 .skills-list { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
@@ -282,6 +288,7 @@ mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px;
 <div class="char-tabs">
   <div class="char-tab active-g" id="tab-g" onclick="showChar('g')">⚔ GARISON</div>
   <div class="char-tab" id="tab-z" onclick="showChar('z')">✦ ZANTO</div>
+  <div class="char-tab" id="tab-s" onclick="showChar('s')" title="Transformación de Garison">🦖 SPINO</div>
   <div class="backup-bar">
     <button class="backup-btn" onclick="exportState()" title="Descargar copia de seguridad (JSON)">💾 <span>Backup</span></button>
     <button class="backup-btn" onclick="document.getElementById('import-file').click()" title="Restaurar desde una copia de seguridad">📂 <span>Restaurar</span></button>
@@ -490,6 +497,74 @@ mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px;
   </div>
 </div>
 
+<!-- SPINOSAURUS PAGE (Garison's Zoan transformation) -->
+<div class="char-page page-s" id="page-s">
+  <div class="char-header panel-s" style="border-radius:10px;border:1px solid var(--border);">
+    <div>
+      <div class="char-name" style="color:var(--accent-s)">Spinosaurus</div>
+      <div class="char-info">Ryu Ryu no Mi · Transformación de <b>Garison</b> · Bestia Gigantesca, sin alineamiento</div>
+      <div class="char-meta">
+        <span class="meta-pill">Nivel <span id="s-level"></span></span>
+        <span class="meta-pill">Pasiva: <span id="s-passive"></span></span>
+        <span class="meta-pill">Prof: <span id="s-prof"></span></span>
+        <span class="meta-pill">Tamaño: Gigantesco 20×20</span>
+        <span class="meta-pill" style="color:var(--accent-s)">CD salvación 18</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="panel panel-s">
+      <div class="section-title">Estadísticas</div>
+      <div class="stats-grid" id="s-stats"></div>
+    </div>
+
+    <div class="panel panel-s">
+      <div class="section-title">Combate</div>
+      <div class="combat-stats" style="margin-bottom:10px">
+        <div class="combat-box editable" onclick="editCombat('s','ac')"><div class="combat-val" id="s-ac"></div><div class="combat-label">CA</div></div>
+        <div class="combat-box"><div class="combat-val" id="s-init"></div><div class="combat-label">Iniciativa</div></div>
+        <div class="combat-box editable" onclick="editCombat('s','spd')"><div class="combat-val" id="s-spd"></div><div class="combat-label">Velocidad</div><div class="combat-sub">nado 40</div></div>
+      </div>
+      <div class="hp-display">
+        <div class="hp-current" id="s-hp-cur"></div>
+        <div class="hp-max">/ <span id="s-hp-max"></span> PG máx · Temp: <span id="s-hp-temp">0</span></div>
+      </div>
+      <div class="hp-controls" style="margin-top:10px">
+        <input class="hp-input" id="s-hp-amt" type="number" min="1" value="1" placeholder="Amt">
+        <button class="btn btn-heal" onclick="changeHP('s','heal')">+ Curar</button>
+        <button class="btn btn-dmg" onclick="changeHP('s','dmg')">- Daño</button>
+      </div>
+      <div class="hp-controls" style="margin-top:6px">
+        <input class="hp-input" id="s-temp-amt" type="number" min="0" value="0" placeholder="Temp">
+        <button class="btn btn-add" onclick="setTempHP('s')">Set Temp HP</button>
+        <button class="btn btn-add" onclick="setMaxHP('s')">Set Máx</button>
+      </div>
+    </div>
+
+    <div class="panel panel-s">
+      <div class="section-title">Habilidades</div>
+      <div class="skills-list" id="s-skills"></div>
+    </div>
+
+    <div class="panel panel-s" style="grid-column: span 2">
+      <div class="section-title">Ataques</div>
+      <div id="s-attacks"></div>
+    </div>
+
+    <div class="panel panel-s">
+      <div class="section-title">Tiradas de Salvación</div>
+      <div class="saves-grid" id="s-saves"></div>
+    </div>
+
+    <div class="panel panel-s full">
+      <div class="section-title">Rasgos <button class="btn btn-add" onclick="openAddAbility('s')">+ Añadir</button></div>
+      <input class="finder" id="s-abil-finder" type="search" placeholder="🔍 Buscar rasgo…" oninput="renderAbilities('s')">
+      <div id="s-abilities"></div>
+    </div>
+  </div>
+</div>
+
 <!-- DICE TRAY -->
 <div class="dice-tray">
   <h4>🎲 Bandeja de Dados</h4>
@@ -618,15 +693,33 @@ const DEFAULTS = {
       {name:"Actor",desc:"Ventaja en Carisma (Engañar) e Interpretar al hacerte pasar por otra persona."},
       {name:"Ladrón de Conjuros",desc:"Nv.17: Robar mágicamente el conocimiento de un conjuro de otro lanzador."},
       {name:"Elusivo",desc:"Nv.18: Ningún ataque contra ti tiene ventaja mientras no estés incapacitado."},
+      {name:"Ryu Ryu no Mi (Modelo Spinosaurus)",desc:"Fruta del Diablo Zoan. Como acción adoptas la forma de espinosaurio o vuelves a tu forma humana (pestaña 🦖 SPINO, con sus propios PG). Maldición: no puedes nadar ni flotar en agua marina en ninguna forma."},
       {name:"Golpe de Suerte",desc:"Nv.20: 1 vez por descanso corto o largo, convierte un fallo de ataque en acierto, o una prueba de característica fallida en un 20."},
       {name:"Estallido Arcano Gélido",desc:"Truco: 2 rayos de 1d10 frío a 120 pies (Nv.11: 3, Nv.17: 4). Car+Comp."},
       {name:"Conocimiento del Helheim",desc:"Con pergamino de hielo: dedicar 1d4+nivel horas para aprender el hechizo."}
     ]
   },
+  s: {
+    profile: { level:16, hd:'—' },
+    stats: { str:25, dex:9, con:21, int:19, wis:11, cha:19 },
+    combat: { ac:15, spd:60 },
+    hp: { max:240, current:240, temp:0 },
+    legendary: 3,
+    abilities: [
+      {name:"Transformación",desc:"Garison puede adoptar esta forma o su forma humana a voluntad usando una acción."},
+      {name:"Maldición de Fruta del Diablo",desc:"⚠️ No puede nadar ni flotar en agua marina: se hunde como un ancla, en forma humana, animal o híbrida. Sólo puede nadar en agua dulce o entornos artificiales."},
+      {name:"Presencia Aterradora",desc:"Cada criatura que elijas a 120 pies y que sea consciente de su presencia hace una salvación de Sabiduría CD 18 o queda asustada 1 minuto. Repite la salvación al final de cada uno de sus turnos. Quien la supere es inmune durante 24 horas."},
+      {name:"Monstruo de Asedio",desc:"Causa el doble de daño a objetos y estructuras."},
+      {name:"Mantener la Respiración",desc:"Puede mantener la respiración durante 1 hora."},
+      {name:"Tamaño Gigantesco",desc:"Ocupa un espacio de 20×20 pies."},
+      {name:"Lenguajes",desc:"Los lenguajes que supiera antes de transformarse."}
+    ]
+  },
   z: {
     profile: { level:20, xp:226240, hd:'20d8' },
     stats: { str:10, dex:20, con:10, int:12, wis:28, cha:14 },
-    combat: { spd:35, atkMisc:2, acArmor:2 },
+    combat: { spd:45, atkMisc:2, acArmor:2 },
+    tunicaSpeed: true,
     hp: { max:76, current:76, temp:0 },
     fp: { max:80, current:80 },
     equipment: [
@@ -658,7 +751,7 @@ const DEFAULTS = {
       {name:"Aura de Esperanza",desc:"Tú y aliados a 30 pies suman tu mod. Sabiduría a tiradas de salvación (mínimo +1)."},
       {name:"Defensa contra proyectiles",desc:"1d10 + nivel + Sabiduría (2)."},
       {name:"Tenacious Force Use",desc:"Nv.15: adversarios tienen desventaja en salvaciones contra tus poderes de la Fuerza."},
-      {name:"Staff Master",desc:"Bastón cuenta como arma sutil. Trato 1d8 (1 mano) / 1d10 (2 manos). Acción adicional para ventaja en Acrobacias o Atletismo siguiente turno."},
+      {name:"Staff Master",desc:"Bastón cuenta como arma sutil. Trato 1d10 (1 mano) / 1d12 (2 manos) con el Bastón del Zorro Gris. Acción adicional para ventaja en Acrobacias o Atletismo siguiente turno."},
       {name:"Consejero Diplomático",desc:"Doble bonificador de competencia en Persuasión o Perspicacia (elige). Ventaja en 2 tiradas de Carisma por descanso largo."},
       {name:"Sintonización con la Fuerza",desc:"Detectar pensamientos con la Fuerza dos veces por descanso largo."},
       {name:"Telequinesis Jedi",desc:"Lanzar Mano de Mago como acc. adicional. Atacar, activar objetos, mover hasta 100 lbs a 30 pies. Por cada PF gastado: +100 lbs y +30 pies. Atraer arma desde 60 pies."},
@@ -706,7 +799,8 @@ function loadState() {
     if (saved) state = JSON.parse(saved);
     else resetState();
   } catch(e) { resetState(); }
-  for (const ch of ['g','z']) {
+  if (!state.s) state.s = JSON.parse(JSON.stringify(DEFAULTS.s));
+  for (const ch of ['g','z','s']) {
     const d = DEFAULTS[ch];
     if (!state[ch].combat) state[ch].combat = JSON.parse(JSON.stringify(d.combat));
     if (!state[ch].profile) state[ch].profile = JSON.parse(JSON.stringify(d.profile));
@@ -714,6 +808,12 @@ function loadState() {
       if (state[ch].combat[k] === undefined) state[ch].combat[k] = v;
   }
   delete state.z.combat.ac; // Zanto's AC is computed, not stored
+  // One-time: fold the Túnica's Pies de Brisa (+10 ft) into Zanto's speed.
+  if (!state.z.tunicaSpeed) { state.z.combat.spd = (state.z.combat.spd || 35) + 10; state.z.tunicaSpeed = true; }
+  // The legendary staff upgrades Staff Master's dice.
+  const sm = state.z.abilities.find(a => a.name === 'Staff Master');
+  if (sm) sm.desc = sm.desc.replace('Trato 1d8 (1 mano) / 1d10 (2 manos).',
+    'Trato 1d10 (1 mano) / 1d12 (2 manos) con el Bastón del Zorro Gris.');
   // Slot totals come from the class table (code); only `used` is play state.
   for (const [lvl, d] of Object.entries(DEFAULTS.g.spellSlots)) {
     const cur = state.g.spellSlots[lvl];
@@ -727,7 +827,8 @@ function loadState() {
 function resetState() {
   state = {
     g: JSON.parse(JSON.stringify(DEFAULTS.g)),
-    z: JSON.parse(JSON.stringify(DEFAULTS.z))
+    z: JSON.parse(JSON.stringify(DEFAULTS.z)),
+    s: JSON.parse(JSON.stringify(DEFAULTS.s))
   };
 }
 
@@ -802,11 +903,15 @@ const SKILL_DATA = {
   ]
 };
 
+SKILL_DATA.s = SKILL_DATA.z.map(x => ({ ...x, prof: x.name === 'Percepción' ? 1 : 0 }));
+
 const SAVE_DATA = {
   g: [{name:'FUE',key:'str',prof:0},{name:'DES',key:'dex',prof:1},{name:'CON',key:'con',prof:0},
        {name:'INT',key:'int',prof:1},{name:'SAB',key:'wis',prof:1},{name:'CAR',key:'cha',prof:0}],
   z: [{name:'FUE',key:'str',prof:0},{name:'DES',key:'dex',prof:1},{name:'CON',key:'con',prof:0},
-       {name:'INT',key:'int',prof:1},{name:'SAB',key:'wis',prof:1},{name:'CAR',key:'cha',prof:0}]
+       {name:'INT',key:'int',prof:1},{name:'SAB',key:'wis',prof:1},{name:'CAR',key:'cha',prof:0}],
+  s: [{name:'FUE',key:'str',prof:1},{name:'DES',key:'dex',prof:0},{name:'CON',key:'con',prof:0},
+       {name:'INT',key:'int',prof:0},{name:'SAB',key:'wis',prof:0},{name:'CAR',key:'cha',prof:0}]
 };
 
 function skillValue(ch, s) {
@@ -817,23 +922,25 @@ function fmtBonus(v) { return (v >= 0 ? '+' : '') + v; }
 // ===== RENDER =====
 function renderHeader(ch) {
   const p = state[ch].profile;
-  document.getElementById(ch+'-level').textContent = p.level;
-  document.getElementById(ch+'-xp').textContent = p.xp.toLocaleString('es-ES');
-  document.getElementById(ch+'-hd').textContent = p.hd;
-  document.getElementById(ch+'-prof').textContent = fmtBonus(profBonus(ch));
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set(ch+'-level', p.level);
+  set(ch+'-xp', (p.xp || 0).toLocaleString('es-ES'));
+  set(ch+'-hd', p.hd);
+  set(ch+'-prof', fmtBonus(profBonus(ch)));
 }
 
 function renderAll() {
-  renderHeader('g'); renderHeader('z');
-  renderStats('g'); renderStats('z');
-  renderCombat('g'); renderCombat('z');
-  renderHP('g'); renderHP('z');
-  renderSkills('g'); renderSkills('z');
-  renderSaves('g'); renderSaves('z');
+  renderHeader('g'); renderHeader('z'); renderHeader('s');
+  renderStats('g'); renderStats('z'); renderStats('s');
+  renderCombat('g'); renderCombat('z'); renderCombat('s');
+  renderHP('g'); renderHP('z'); renderHP('s');
+  renderSkills('g'); renderSkills('z'); renderSkills('s');
+  renderSaves('g'); renderSaves('z'); renderSaves('s');
   renderEquipment('g'); renderEquipment('z');
-  renderAbilities('g'); renderAbilities('z');
+  renderAbilities('g'); renderAbilities('z'); renderAbilities('s');
   renderAttacksG();
   renderAttacksZ();
+  renderAttacksS();
   renderFP();
   renderPowers();
   renderSpells();
@@ -850,9 +957,9 @@ function zACSoresu() { return zAC() + mod(state.z.stats.wis); }
 function renderCombat(ch) {
   const c = state[ch].combat;
   const acEl = document.getElementById(ch+'-ac');
-  if (ch === 'g') {
+  if (ch !== 'z') {
     acEl.textContent = c.ac;
-    acEl.parentElement.title =
+    if (ch === 'g') acEl.parentElement.title =
       `Base 17 + DES ${fmtMod(state.g.stats.dex)} + 2 (anillo) = ${17 + mod(state.g.stats.dex) + 2}`;
   } else {
     acEl.textContent = zAC();
@@ -954,6 +1061,10 @@ const CAT_BY_NAME = {
   'Túnica – Revestimiento de Hierro':'def','Túnica – Pies de Brisa':'mov',
   'Túnica – Capa Escurridiza':'stl','Túnica – Paso Gris':'mov',
   'Túnica – Gravedad Robada':'def','Túnica – Agilidad del Zorro Gris':'mov',
+  // --- Spinosaurus ---
+  'Transformación':'buff','Maldición de Fruta del Diablo':'util','Presencia Aterradora':'ctrl',
+  'Monstruo de Asedio':'atk','Mantener la Respiración':'util','Tamaño Gigantesco':'util',
+  'Lenguajes':'util','Ryu Ryu no Mi (Modelo Spinosaurus)':'buff',
   // --- Garison: rasgos ---
   'Ataque Furtivo':'atk','Manos Rápidas':'util','Talento Seguro':'util','Evasión':'def',
   'Esquiva Asombrosa':'def','Emboscada Mágica':'ctrl','Sentido Ciego':'util',
@@ -1215,6 +1326,121 @@ function renderAttacksZ() {
   updateBastonFormula();
 }
 
+function sAtkBonus() { return mod(state.s.stats.str) + profBonus('s'); }
+function sDmgMod() { return mod(state.s.stats.str); }
+
+function renderAttacksS() {
+  const el = document.getElementById('s-attacks');
+  const m = sDmgMod();
+  el.innerHTML = `
+    <div class="atk-roll-banner">
+      <span class="atk-roll-label">🎯 Tirada de Ataque</span>
+      <span class="atk-roll-formula" title="FUE + competencia">1d20 + ${sAtkBonus()}</span>
+      <button class="btn-roll btn-roll-s" onclick="rollAtkS()">Lanzar</button>
+      <span class="atk-roll-result" id="s-atk-roll-total">—</span>
+      <span class="atk-roll-breakdown" id="s-atk-roll-bd"></span>
+    </div>
+
+    <div class="attack-card">
+      <div class="attack-name">🦖 Multiataque</div>
+      <div class="attack-desc">Un ataque de Mordisco y dos de Garras</div>
+      <div class="attack-formula">4d12+${m} + 2 × (4d6+${m})</div>
+      <div class="attack-controls">
+        <button class="btn-roll btn-roll-s" onclick="rollMultiataque(false)">🎲 Daño total</button>
+        <button class="btn-roll btn-roll-s" onclick="rollMultiataque(true)" title="Todos los dados x2">💥 Crítico</button>
+      </div>
+      <div class="roll-result" id="s-atk-multi"></div>
+    </div>
+
+    <div class="attack-card">
+      <div class="attack-name">🦷 Mordisco</div>
+      <div class="attack-desc">Alcance 15 pies · perforante · si el objetivo es Grande o menor queda <b>agarrado (CD 18)</b>; mientras dure el agarre no puede morder a otra criatura</div>
+      <div class="attack-formula">4d12 + ${m}</div>
+      <div class="attack-controls">
+        <button class="btn-roll btn-roll-s" onclick="rollSpino('4d12','Mordisco','s-atk-bite',false)">🎲 Daño</button>
+        <button class="btn-roll btn-roll-s" onclick="rollSpino('4d12','Mordisco','s-atk-bite',true)">💥 Crítico</button>
+      </div>
+      <div class="roll-result" id="s-atk-bite"></div>
+    </div>
+
+    <div class="attack-card">
+      <div class="attack-name">🪝 Garras</div>
+      <div class="attack-desc">Alcance 10 pies · cortante</div>
+      <div class="attack-formula">4d6 + ${m}</div>
+      <div class="attack-controls">
+        <button class="btn-roll btn-roll-s" onclick="rollSpino('4d6','Garras','s-atk-claw',false)">🎲 Daño</button>
+        <button class="btn-roll btn-roll-s" onclick="rollSpino('4d6','Garras','s-atk-claw',true)">💥 Crítico</button>
+      </div>
+      <div class="roll-result" id="s-atk-claw"></div>
+    </div>
+
+    <div class="attack-card">
+      <div class="attack-name">🌊 Cola</div>
+      <div class="attack-desc">Alcance 20 pies · contundente</div>
+      <div class="attack-formula">2d8 + ${m}</div>
+      <div class="attack-controls">
+        <button class="btn-roll btn-roll-s" onclick="rollSpino('2d8','Cola','s-atk-tail',false)">🎲 Daño</button>
+        <button class="btn-roll btn-roll-s" onclick="rollSpino('2d8','Cola','s-atk-tail',true)">💥 Crítico</button>
+      </div>
+      <div class="roll-result" id="s-atk-tail"></div>
+    </div>
+
+    <div class="attack-card">
+      <div class="attack-name">👑 Acciones Legendarias</div>
+      <div class="attack-desc">Tres por ronda, sólo una a la vez y sólo al final del turno de otra criatura. Se recuperan al comienzo de su turno.</div>
+      <div class="descarga-controls">
+        <span class="descarga-label">Disponibles:</span>
+        <button class="btn-roll btn-roll-s btn-icon" onclick="changeLegendary(-1)">−</button>
+        <span class="descarga-label" style="color:var(--accent-s);font-weight:700;font-size:16px" id="s-legendary">3</span>
+        <button class="btn-roll btn-roll-s btn-icon" onclick="changeLegendary(1)">+</button>
+        <button class="btn-roll btn-roll-s btn-icon" onclick="changeLegendary(0)" title="Reiniciar al comienzo de su turno">↺</button>
+      </div>
+      <details class="rules">
+        <summary>📜 Opciones</summary>
+        <ul>
+          <li><b>Movimiento:</b> se mueve hasta la mitad de su movimiento sin provocar ataques de oportunidad.</li>
+          <li><b>Rugido:</b> usa Presencia Aterradora (salvación de Sabiduría CD 18 a 120 pies).</li>
+          <li><b>Ataque de Cola (cuesta 2):</b> realiza un ataque con la cola.</li>
+        </ul>
+      </details>
+    </div>
+  `;
+  document.getElementById('s-legendary').textContent = state.s.legendary ?? 3;
+}
+
+function rollAtkS() {
+  const r = parseDice('1d20');
+  const total = r.total + sAtkBonus();
+  const el = document.getElementById('s-atk-roll-total');
+  el.textContent = total;
+  el.style.color = r.total === 20 ? 'var(--green)' : r.total === 1 ? 'var(--red)' : 'var(--white)';
+  document.getElementById('s-atk-roll-bd').textContent =
+    `d20[${r.total}] +${sAtkBonus()} (FUE ${fmtMod(state.s.stats.str)} · comp. +${profBonus('s')})`;
+}
+
+function rollSpino(dice, name, elId, crit) {
+  const f = crit ? doubleDice(dice) : dice;
+  const r = parseDice(f);
+  const total = r.total + sDmgMod();
+  showRollResult(elId, name + (crit ? ' · Crítico' : ''), total, `${f} → ${r.breakdown} + FUE ${fmtBonus(sDmgMod())}`);
+}
+
+function rollMultiataque(crit) {
+  const m = sDmgMod();
+  const bite = parseDice(crit ? doubleDice('4d12') : '4d12');
+  const c1 = parseDice(crit ? doubleDice('4d6') : '4d6');
+  const c2 = parseDice(crit ? doubleDice('4d6') : '4d6');
+  const total = bite.total + c1.total + c2.total + m * 3;
+  showRollResult('s-atk-multi', 'Multiataque' + (crit ? ' · Crítico' : ''), total,
+    `Mordisco: ${bite.breakdown} + ${m} | Garra 1: ${c1.breakdown} + ${m} | Garra 2: ${c2.breakdown} + ${m}`);
+}
+
+function changeLegendary(delta) {
+  state.s.legendary = delta === 0 ? 3 : Math.max(0, Math.min(3, (state.s.legendary ?? 3) + delta));
+  saveState();
+  document.getElementById('s-legendary').textContent = state.s.legendary;
+}
+
 function renderSpells() {
   const el = document.getElementById('g-spells');
   const ss = state.g.spellSlots;
@@ -1293,10 +1519,10 @@ function showView(ch, view) {
 
 function showChar(ch) {
   currentChar = ch;
-  document.getElementById('page-g').classList.toggle('active', ch==='g');
-  document.getElementById('page-z').classList.toggle('active', ch==='z');
-  document.getElementById('tab-g').className = 'char-tab ' + (ch==='g' ? 'active-g' : '');
-  document.getElementById('tab-z').className = 'char-tab ' + (ch==='z' ? 'active-z' : '');
+  for (const c of ['g','z','s']) {
+    document.getElementById('page-'+c).classList.toggle('active', c === ch);
+    document.getElementById('tab-'+c).className = 'char-tab ' + (c === ch ? 'active-'+c : '');
+  }
 }
 
 function changeHP(ch, type) {
