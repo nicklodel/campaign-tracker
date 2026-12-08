@@ -124,6 +124,7 @@ body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-
 .def-row { display: flex; gap: 8px; align-items: baseline; font-size: 12px; padding: 4px 0; border-bottom: 1px solid var(--border); }
 .def-row:last-child { border-bottom: none; }
 .def-tag { font-weight: 700; min-width: 86px; flex-shrink: 0; }
+.atk-select { background: var(--panel2); color: var(--white); border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px; font-size: 12px; font-family: inherit; cursor: pointer; }
 
 /* SKILLS */
 .skills-list { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
@@ -736,13 +737,13 @@ const CHARS = ['g','z','s','f'];
 const DEFAULTS = {
   g: {
     profile: { level:20, xp:226140, hd:'20d8' },
-    stats: { str:19, dex:28, con:13, int:19, wis:11, cha:19 },
+    stats: { str:19, dex:25, con:13, int:19, wis:11, cha:19 },
     combat: { spd:60, acArmor:0 },
     hp: { max:129, current:129, temp:0 },
     spellSlots: { 1:{total:4,used:0}, 2:{total:3,used:0}, 3:{total:3,used:0}, 4:{total:1,used:0} },
     equipment: [
       {name:"Llave cardinal (N/S/E/O)",qty:4},{name:"Pergamino invisibilidad mayor",qty:1},
-      {name:"Clave cripta de la envidia",qty:1},{name:"Mythlyf (daga legendaria)",qty:1},
+      {name:"Clave cripta de la envidia",qty:1},{name:"Dorian (espada legendaria)",qty:1},
       {name:"Copia Mapas Noxdelia",qty:1},{name:"Boceto caduceo de Hermes",qty:1},
       {name:"Poción de daño",qty:1},{name:"Anillo de Conjuros",qty:1},
       {name:"Anillo de mímico",qty:1},{name:"Sanguinaria",qty:1},
@@ -918,8 +919,8 @@ function loadState() {
     if (cur) cur.total = d.total;
     else state.g.spellSlots[lvl] = JSON.parse(JSON.stringify(d));
   }
-  // Sneak dice are derived from level now; drop any stored copy.
-  if (state.g.mithlith) delete state.g.mithlith.sneak;
+  // Mithlith was traded for Dorian; its stored config is dead weight.
+  delete state.g.mithlith; delete state.g.mythlyfIce; delete state.g.mithIllusionUsed;
 }
 
 function resetState() {
@@ -1275,41 +1276,52 @@ function renderAttacksG() {
   el.innerHTML = `
     <div class="atk-roll-banner">
       <span class="atk-roll-label">🎯 Tirada de Ataque</span>
-      <span class="atk-roll-formula" id="g-atk-formula" title="DES + competencia + Mithlith legendario"></span>
+      <span class="atk-roll-formula" id="g-atk-formula" title="característica elegida + competencia + Dorian legendario"></span>
       <button class="btn-roll btn-roll-g" onclick="rollAtkG()">Lanzar</button>
       <span class="atk-roll-result" id="g-atk-roll-total">—</span>
       <span class="atk-roll-breakdown" id="g-atk-roll-bd"></span>
-      <label class="atk-opt"><input type="checkbox" id="g-mith-stealth"> desde sigilo (crít. 15+)</label>
+      <span class="atk-opt" title="Gracia de Dorian">crítico con <b>17+</b></span>
     </div>
 
     <div class="attack-card">
-      <div class="attack-name">🗡 Mithlith · «La Envidiosa»</div>
-      <div class="attack-desc">Daga legendaria élfica · mágica · +5 legendario al ataque y al daño</div>
-      <div class="attack-formula" id="g-mythlyf-formula"></div>
+      <div class="attack-name">⚔ Dorian · «La Espada de la Humanidad»</div>
+      <div class="attack-desc">Espada larga legendaria · versátil sutil · cortante mágico · +5 legendario al ataque y al daño</div>
+      <div class="attack-formula" id="g-dorian-formula"></div>
       <div class="attack-controls">
-        <button class="btn-roll btn-roll-g" onclick="rollMythlyf({})" title="3d6 + 5 + DES">🎲 Daño</button>
-        <button class="btn-roll btn-roll-g" onclick="rollMythlyf({sneak:true})" title="+ dados de ataque furtivo">🗡 Furtivo</button>
-        <button class="btn-roll btn-roll-g" onclick="rollMythlyf({crit:true, sneak:document.getElementById('g-mith-stealth').checked})" title="Todos los dados x2">💥 Crítico</button>
-        <button class="btn-roll btn-roll-g" onclick="rollMythlyf({crit:true, sneak:true, ambush:true})" title="Fuera de combate desde ocultación: crítico automático y furtivo duplicado">🌑 Emboscada</button>
-        <button class="btn-roll btn-roll-g btn-icon" onclick="rollMithMiss()" title="Fallo · Filo inmisericorde: daño cortante = mod. DES">✂</button>
-        <button class="btn-roll btn-roll-g btn-icon" onclick="openEditMythlyf()" title="Configurar dados de hielo y furtivo">⚙</button>
-        <label class="atk-opt"><input type="checkbox" id="g-mythlyf-ice" ${iceOn('g') ? 'checked' : ''} onchange="toggleOptDie('g', 'mythlyfIce', this.checked)"> +${mithCfg().ice} hielo</label>
+        <button class="btn-roll btn-roll-g" onclick="rollDorian({})">🎲 Daño</button>
+        <button class="btn-roll btn-roll-g" onclick="rollDorian({sneak:true})" title="+ dados de ataque furtivo">🗡 Furtivo</button>
+        <button class="btn-roll btn-roll-g" onclick="rollDorian({crit:true})" title="Todos los dados x2">💥 Crítico</button>
+        <button class="btn-roll btn-roll-g" onclick="rollDorian({crit:true,sneak:true})">💥 Crít. furtivo</button>
+        <label class="atk-opt"><input type="checkbox" id="g-dorian-vers" ${state.g.dorianVers ? 'checked' : ''} onchange="toggleDorian('dorianVers', this.checked)"> a dos manos (1d12)</label>
+        <label class="atk-opt" title="Sangre de Dorian: puedes usar cualquier característica">car.:
+          <select class="atk-select" onchange="setDorianStat(this.value)">
+            ${Object.keys(state.g.stats).map(k => `<option value="${k}" ${k === dorianStat() ? 'selected' : ''}>${STAT_LABELS[k]} ${fmtMod(state.g.stats[k])}</option>`).join('')}
+          </select>
+        </label>
       </div>
-      <div class="roll-result" id="mythlyf-result"></div>
+      <div class="roll-result" id="dorian-result"></div>
       <details class="rules">
-        <summary>📜 Reglas de Mithlith</summary>
+        <summary>📜 Reglas de Dorian</summary>
         <ul>
-          <li class="warn"><b>Mith:</b> debe empuñarse con una sola mano, con la otra <b>totalmente vacía</b>, y <b>nunca arrojarse</b>. Si se rompe la regla: 0 de daño, sin habilidades y <b>45 de daño psíquico</b> al portador por turno.</li>
-          <li><b>«La puñalada por la espalda definitiva»:</b> desde ocultación exitosa <b>fuera de combate</b>, el ataque es crítico automático y duplica el daño furtivo (botón <i>Emboscada</i>). <b>En combate</b>, atacar desde sigilo es crítico con 15+ (casilla <i>desde sigilo</i>).</li>
-          <li><b>«Nunca confíes en una cara bonita, cariño»:</b> si un enemigo puede atacarte y elige atacar a otro o hacer otra cosa que no te dañe, puedes usar tu <b>reacción</b> para atacarle <b>con ventaja</b>.</li>
-          <li><b>«Filo inmisericorde»:</b> un ataque fallido sigue causando daño cortante igual al mod. de DES (botón <i>Fallo</i>).</li>
-          <li><b>«Deseo lo que es tuyo»:</b> acertar a un enemigo con más DES que tú te roba <b>+1 DES permanente</b> (mientras él siga teniendo más; en igualdad deja de hacerlo). Edita DES en Estadísticas y el daño se recalcula.</li>
-          <li><b>«Las mentiras tienen las patas cortas»:</b> acertar a un doppelganger u otro cambiaformas lo revierte a su forma real.</li>
-          <li><b>«Era todo una ilusión»:</b> 1 vez por descanso largo puedes lanzar <b>Proyectar Imagen</b> como conjuro de nivel 7 desde la daga.
-            <label class="atk-opt"><input type="checkbox" id="g-mith-illusion" ${state.g.mithIllusionUsed ? 'checked' : ''} onchange="state.g.mithIllusionUsed = this.checked; saveState()"> usado</label></li>
-          <li><b>Estado:</b> ¿Bueno? · <b>Categoría:</b> daga · daño cortante o perforante.</li>
+          <li class="warn"><b>Estigma:</b> arma legendaria que requiere <b>vinculación con alguien con Sangre de Dorian</b>. Sólo los hijos del Rey Dorian pueden alzarla.</li>
+          <li><b>Encantamiento Legendario:</b> +5 a la tirada de ataque y al daño.</li>
+          <li><b>Arma Mágica:</b> el daño cortante es mágico, así que ignora resistencias a daño no mágico.</li>
+          <li><b>Gracia de Dorian:</b> los ataques con esta arma hacen <b>crítico a partir de 17</b>.</li>
+          <li><b>Sangre de Dorian:</b> eres competente con ella y puedes usar <b>cualquier característica</b> para ataque y daño (selector <i>car.</i>).</li>
+          <li><b>Presencia de los Cuatro Reyes:</b> acción adicional, <b>sin límite de usos</b>: alzas la espada y restableces la inspiración de todos los aliados a tu alrededor.</li>
         </ul>
       </details>
+    </div>
+
+    <div class="attack-card">
+      <div class="attack-name">👑 Sentencia del Rey Dorian ${state.g.sentenciaUsed ? '<span style="color:var(--red);font-size:12px">· usada</span>' : '<span style="color:var(--green);font-size:12px">· disponible</span>'}</div>
+      <div class="attack-desc">Acción · tajo vertical que recorre <b>90 pies en línea recta</b> · salvación de Sabiduría <b>CD ${gSpellDC()}</b> · <b>1 vez por descanso largo</b>. Quien falle queda <b>Sentenciado</b>: recibe un <b>100% más de daño</b> durante 1 minuto, o hasta liberarse de la sentencia.</div>
+      <div class="attack-formula">12d12 daño de fuerza (media 72)</div>
+      <div class="attack-controls">
+        <button class="btn-roll btn-roll-g" onclick="rollSentencia()" ${state.g.sentenciaUsed ? 'disabled style="opacity:.4;cursor:not-allowed"' : ''}>👑 Sentenciar</button>
+        <button class="btn-roll btn-roll-g btn-icon" onclick="resetSentencia()" title="Reiniciar tras un descanso largo">↺</button>
+      </div>
+      <div class="roll-result" id="sentencia-result"></div>
     </div>
 
     <div class="attack-card">
@@ -1350,8 +1362,8 @@ function renderAttacksG() {
     </div>
   `;
   updateDescarga();
-  updateMythlyfFormula();
-  updateMithAttackFormula();
+  updateDorianFormula();
+  updateDorianAttackFormula();
 }
 
 function renderAttacksZ() {
@@ -2014,40 +2026,42 @@ function showRollResult(elId, label, total, breakdown) {
   el.classList.add('show');
 }
 
-// ===== MITHLITH (Garison's legendary dagger) =====
-// Damage: 3d6 + 5 (legendary enchantment) + DES. Ice/sneak dice are configurable and persisted.
-const MITH_LEGENDARY = 5;
-function mithCfg() {
-  if (!state.g.mithlith) state.g.mithlith = { ice: '1d10' };
-  return state.g.mithlith;
-}
+// ===== DORIAN (Garison's legendary longsword) =====
+// Versatile finesse: 1d10 one-handed / 1d12 two-handed, + 5 (legendary enchantment)
+// + any ability modifier (Sangre de Dorian), plus a flat 1d12 of force damage.
+const DORIAN_LEGENDARY = 5;
+const DORIAN_CRIT = 17; // Gracia de Dorian
 // Sneak attack scales with rogue level: ceil(level / 2) d6.
 function sneakDice() { return `${Math.ceil(state.g.profile.level / 2)}d6`; }
-function mithBase() { return `3d6+${MITH_LEGENDARY + mod(state.g.stats.dex)}`; }
-function mithAtkBonus() { return mod(state.g.stats.dex) + profBonus('g') + MITH_LEGENDARY; }
-
-// Optional dice toggles (persisted in state; missing key = enabled)
-function iceOn(c) { return state.g.mythlyfIce !== false; }
-function toggleOptDie(c, key, on) {
-  state[c][key] = on;
-  saveState();
-  updateMythlyfFormula();
+// Sangre de Dorian allows any ability; with none chosen, use the best one.
+function dorianStat() {
+  const k = state.g.dorianStat;
+  if (k && state.g.stats[k] !== undefined) return k;
+  return Object.keys(state.g.stats).reduce((a, b) => mod(state.g.stats[b]) > mod(state.g.stats[a]) ? b : a);
 }
+function dorianMod() { return mod(state.g.stats[dorianStat()]); }
+function dorianDie() { return state.g.dorianVers ? '1d12' : '1d10'; }
+function dorianBase() { return `${dorianDie()}+${DORIAN_LEGENDARY + dorianMod()}`; }
+function dorianAtkBonus() { return dorianMod() + profBonus('g') + DORIAN_LEGENDARY; }
+// Arcane Trickster save DC, used by Sentencia del Rey Dorian.
+function gSpellDC() { return 8 + profBonus('g') + mod(state.g.stats.int); }
+function setDorianStat(k) { state.g.dorianStat = k; saveState(); renderAttacksG(); }
+function toggleDorian(key, on) { state.g[key] = on; saveState(); renderAttacksG(); }
 function toggleBaston(key, on) { state.z[key] = on; saveState(); updateBastonFormula(); }
 function changeReverb(delta) {
   state.z.reverb = delta === 0 ? 0 : Math.max(0, (state.z.reverb || 0) + delta);
   saveState();
   document.getElementById('z-reverb').textContent = state.z.reverb;
 }
-function updateMythlyfFormula() {
-  const el = document.getElementById('g-mythlyf-formula');
+function updateDorianFormula() {
+  const el = document.getElementById('g-dorian-formula');
   if (!el) return;
-  const dex = mod(state.g.stats.dex);
-  el.innerHTML = `3d6 + ${MITH_LEGENDARY} (legendario) + DES(${fmtBonus(dex)}) = <b>${mithBase()}</b> + <span class="${iceOn('g') ? '' : 'off'}">${mithCfg().ice} (hielo)</span> · Furtivo: +${sneakDice()}`;
+  el.innerHTML = `${dorianDie()} + ${DORIAN_LEGENDARY} (legendario) + ${STAT_LABELS[dorianStat()]}(${fmtBonus(dorianMod())}) = ` +
+    `<b>${dorianBase()}</b> cortante mágico + <b>1d12</b> fuerza · Furtivo: +${sneakDice()}`;
 }
-function updateMithAttackFormula() {
+function updateDorianAttackFormula() {
   const el = document.getElementById('g-atk-formula');
-  if (el) el.textContent = `1d20 + ${mithAtkBonus()}`;
+  if (el) el.textContent = `1d20 + ${dorianAtkBonus()}`;
 }
 function updateBastonFormula() {
   const el = document.getElementById('z-baston-formula');
@@ -2068,9 +2082,8 @@ function doubleDice(formula) {
   return formula.replace(/(\d*)d(\d+)/g, (m, n, d) => `${(parseInt(n) || 1) * 2}d${d}`);
 }
 
-function rollMythlyf(opts = {}) {
-  const { crit = false, sneak = false, ambush = false } = opts;
-  const cfg = mithCfg();
+function rollDorian(opts = {}) {
+  const { crit = false, sneak = false } = opts;
   const dice = f => crit ? doubleDice(f) : f;
   const parts = [];
   let total = 0;
@@ -2079,31 +2092,24 @@ function rollMythlyf(opts = {}) {
     total += r.total;
     parts.push(`${label}: ${formula} → ${r.breakdown}`);
   };
-  add('Base', dice(mithBase()));
-  if (iceOn('g')) add('Hielo', dice(cfg.ice));
-  if (sneak) {
-    // Ambush: automatic crit (dice x2) AND sneak attack doubled on top of that
-    add(ambush ? 'Furtivo x2' : 'Furtivo', dice(ambush ? doubleDice(sneakDice()) : sneakDice()));
-  }
-  const label = ambush ? 'Mithlith · Emboscada (crít. + furtivo x2)'
-    : crit && sneak ? 'Mithlith · Crítico furtivo'
-    : crit ? 'Mithlith · Crítico'
-    : sneak ? 'Mithlith · Furtivo' : 'Mithlith';
-  showRollResult('mythlyf-result', label, total, parts.join(' | '));
+  add('Cortante', dice(dorianBase()));
+  add('Fuerza', dice('1d12'));
+  if (sneak) add('Furtivo', dice(sneakDice()));
+  const label = crit && sneak ? 'Dorian · Crítico furtivo'
+    : crit ? 'Dorian · Crítico'
+    : sneak ? 'Dorian · Furtivo' : 'Dorian';
+  showRollResult('dorian-result', label, total, parts.join(' | '));
 }
 
-function rollMithMiss() {
-  const dmg = mod(state.g.stats.dex);
-  showRollResult('mythlyf-result', 'Mithlith · Filo inmisericorde (fallo)', dmg, `Daño cortante = mod. DES (${fmtBonus(dmg)})`);
+function rollSentencia() {
+  if (state.g.sentenciaUsed) return;
+  const r = parseDice('12d12');
+  state.g.sentenciaUsed = true; saveState(); renderAttacksG();
+  showRollResult('sentencia-result', `Sentencia del Rey Dorian · salvación SAB CD ${gSpellDC()}`,
+    r.total, `12d12 → ${r.breakdown} · los que fallen quedan Sentenciados (+100% daño recibido, 1 min)`);
 }
 
-function openEditMythlyf() {
-  const cfg = mithCfg();
-  const ice = prompt('Daño hielo (ej: 1d10):', cfg.ice);
-  if (ice) cfg.ice = ice.trim();
-  saveState();
-  renderAttacksG();
-}
+function resetSentencia() { state.g.sentenciaUsed = false; saveState(); renderAttacksG(); }
 
 function descargaCalc() {
   const input = document.getElementById('descarga-charges');
@@ -2155,14 +2161,14 @@ function rollSimple(formula, name, elId, times=1) {
 
 function rollAtkG() {
   const r = parseDice('1d20');
-  const stealth = document.getElementById('g-mith-stealth').checked;
-  const isCrit = r.total >= (stealth ? 15 : 20);
-  const total = r.total + mithAtkBonus();
+  const isCrit = r.total >= DORIAN_CRIT; // Gracia de Dorian
+  const b = dorianAtkBonus();
   const el = document.getElementById('g-atk-roll-total');
-  el.textContent = total;
+  el.textContent = r.total + b;
   el.style.color = isCrit ? 'var(--green)' : r.total === 1 ? 'var(--red)' : 'var(--white)';
-  document.getElementById('g-atk-roll-bd').innerHTML = `d20[${r.total}] +${mithAtkBonus()}` +
-    (isCrit ? ` <span class="atk-crit">¡CRÍTICO${stealth ? ' (sigilo)' : ''}!</span>` : r.total === 1 ? ' <span style="color:var(--red)">pifia</span>' : '');
+  document.getElementById('g-atk-roll-bd').innerHTML =
+    `d20[${r.total}] +${b} (${STAT_LABELS[dorianStat()]} ${fmtBonus(dorianMod())} · comp. +${profBonus('g')} · legendario +${DORIAN_LEGENDARY})` +
+    (isCrit ? ` <span class="atk-crit">¡CRÍTICO!</span>` : r.total === 1 ? ' <span style="color:var(--red)">pifia</span>' : '');
 }
 
 const BASTON_LEGENDARY = 5;
