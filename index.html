@@ -338,7 +338,7 @@ mark.hit { background: rgba(212,175,55,.35); color: inherit; border-radius: 2px;
     <div data-sec="stats" class="panel panel-g">
       <div class="section-title">Combate</div>
       <div class="combat-stats" style="margin-bottom:10px">
-        <div class="combat-box editable" onclick="editCombat('g','ac')" title="Editar CA"><div class="combat-val" id="g-ac"></div><div class="combat-label">CA</div></div>
+        <div class="combat-box editable" onclick="editCombat('g','acArmor')" title="Editar CA"><div class="combat-val" id="g-ac"></div><div class="combat-label">CA</div></div>
         <div class="combat-box"><div class="combat-val" id="g-init"></div><div class="combat-label">Iniciativa</div></div>
         <div class="combat-box editable" onclick="editCombat('g','spd')" title="Editar velocidad"><div class="combat-val" id="g-spd"></div><div class="combat-label">Velocidad</div></div>
       </div>
@@ -736,9 +736,9 @@ const CHARS = ['g','z','s','f'];
 const DEFAULTS = {
   g: {
     profile: { level:20, xp:226140, hd:'20d8' },
-    stats: { str:19, dex:23, con:13, int:19, wis:11, cha:19 },
-    combat: { ac:23, spd:60 },
-    hp: { max:111, current:111, temp:0 },
+    stats: { str:19, dex:28, con:13, int:19, wis:11, cha:19 },
+    combat: { spd:60, acArmor:0 },
+    hp: { max:129, current:129, temp:0 },
     spellSlots: { 1:{total:4,used:0}, 2:{total:3,used:0}, 3:{total:3,used:0}, 4:{total:1,used:0} },
     equipment: [
       {name:"Llave cardinal (N/S/E/O)",qty:4},{name:"Pergamino invisibilidad mayor",qty:1},
@@ -747,7 +747,7 @@ const DEFAULTS = {
       {name:"Poción de daño",qty:1},{name:"Anillo de Conjuros",qty:1},
       {name:"Anillo de mímico",qty:1},{name:"Sanguinaria",qty:1},
       {name:"Poción pequeña",qty:4},{name:"Poción grande",qty:4},
-      {name:"Poción tocha",qty:10},{name:"Poción de descanso",qty:1},
+      {name:"Poción tocha",qty:9},{name:"Poción de descanso",qty:1},
       {name:"Kit de charlatán",qty:1},{name:"Raciones",qty:12},
       {name:"Placa aventurero",qty:1},{name:"Espada y arco oscuro",qty:1},
       {name:"Sombra del viento",qty:1},{name:"Flechas (carcaj)",qty:47},
@@ -762,7 +762,8 @@ const DEFAULTS = {
       {name:"Anillo furtivo confiable",qty:1},{name:"Manto de fuego sacro",qty:1},
       {name:"Cañón arcano",qty:1},{name:"Esferas de invocación",qty:5},
       {name:"Anillo CA",qty:1},{name:"Hacha tocha de Godric",qty:1},
-      {name:"Corona del rey de Sansare",qty:1},{name:"Caja del dedeador",qty:1}
+      {name:"Corona del rey de Sansare",qty:1},{name:"Caja del dedeador",qty:1},
+      {name:"Espada de Mercer Frey",qty:1}
     ],
     abilities: [
       {name:"Ataque Furtivo",desc:"+10d6 (Nv.20) si tienes ventaja o el enemigo tiene adversario a 5 pies y no tienes desventaja."},
@@ -812,22 +813,22 @@ const DEFAULTS = {
   },
   z: {
     profile: { level:20, xp:226240, hd:'20d8' },
-    stats: { str:10, dex:20, con:10, int:12, wis:28, cha:14 },
+    stats: { str:10, dex:20, con:10, int:12, wis:30, cha:14 },
     combat: { spd:45, atkMisc:2, acArmor:2 },
     tunicaSpeed: true,
-    hp: { max:76, current:76, temp:0 },
+    hp: { max:91, current:91, temp:0 },
     fp: { max:80, current:80 },
     equipment: [
       {name:"Kit de ladrón",qty:1},{name:"Placa aventurero",qty:1},
       {name:"Raciones",qty:1},{name:"Antifaz del zorro gris",qty:1},
       {name:"Hoja Oculta",qty:2},{name:"Poción pequeña",qty:3},
-      {name:"Poción grande",qty:3},{name:"Guantes de oportunidad",qty:1},
+      {name:"Poción grande",qty:0},{name:"Guantes de oportunidad",qty:1},
       {name:"Pasos Fantasma",qty:1},{name:"Raciones extra",qty:10},
       {name:"Chatarra (scrap)",qty:0},{name:"Ballesta",qty:1},
       {name:"Explosivos",qty:4},{name:"Pájaros cantores",qty:1},
       {name:"Motor Rotatorio",qty:1},{name:"Plaga de la ceniza",qty:1},
       {name:"Placa de diamante aventurero",qty:1},{name:"Batería inagotable",qty:1},
-      {name:"Túnica sabio de las estrellas",qty:1},{name:"Poción tocha",qty:5},
+      {name:"Túnica sabio de las estrellas",qty:1},{name:"Poción tocha",qty:4},
       {name:"Poción recuperar FP (full)",qty:5},{name:"Pirámide teletransporte Hebelegbt",qty:1},
       {name:"Sellos Spearcraft/Blue Morning/Hebelegbt",qty:1},{name:"Anillo CA",qty:1},
       {name:"Casco de nose qué",qty:1},{name:"Cristal de magia púrpura",qty:1},
@@ -902,7 +903,8 @@ function loadState() {
     for (const [k, v] of Object.entries(d.combat))
       if (state[ch].combat[k] === undefined) state[ch].combat[k] = v;
   }
-  delete state.z.combat.ac; // Zanto's AC is computed, not stored
+  delete state.z.combat.ac; // Zanto's and Garison's AC are computed, not stored
+  delete state.g.combat.ac;
   // One-time: fold the Túnica's Pies de Brisa (+10 ft) into Zanto's speed.
   if (!state.z.tunicaSpeed) { state.z.combat.spd = (state.z.combat.spd || 35) + 10; state.z.tunicaSpeed = true; }
   // The legendary staff upgrades Staff Master's dice.
@@ -950,6 +952,8 @@ function importState(input) {
       if (!data || !data.g || !data.z) throw new Error('formato');
       if (!confirm(`Restaurar "${file.name}"? Esto reemplaza los datos actuales de ambos personajes.`)) return;
       state = data;
+      saveState();
+      loadState(); // apply the same fix-ups as a page load (derived fields, migrations)
       saveState();
       renderAll();
       updateDescarga();
@@ -1046,14 +1050,19 @@ function zAC() {
   return 10 + mod(state.z.stats.dex) + mod(state.z.stats.wis) + Z_AC_RING + (state.z.combat.acArmor || 0);
 }
 function zACSoresu() { return zAC() + mod(state.z.stats.wis); }
+// Garison: base 17 + DES + 2 (anillo) + any extra from gear.
+const G_AC_BASE = 17, G_AC_RING = 2;
+function gAC() { return G_AC_BASE + mod(state.g.stats.dex) + G_AC_RING + (state.g.combat.acArmor || 0); }
 
 function renderCombat(ch) {
   const c = state[ch].combat;
   const acEl = document.getElementById(ch+'-ac');
-  if (ch !== 'z') {
+  if (ch === 'g') {
+    acEl.textContent = gAC();
+    acEl.parentElement.title =
+      `Base ${G_AC_BASE} + DES ${fmtMod(state.g.stats.dex)} + ${G_AC_RING} (anillo) + ${c.acArmor || 0} (extra) = ${gAC()}\n(click para editar el extra)`;
+  } else if (ch !== 'z') {
     acEl.textContent = c.ac;
-    if (ch === 'g') acEl.parentElement.title =
-      `Base 17 + DES ${fmtMod(state.g.stats.dex)} + 2 (anillo) = ${17 + mod(state.g.stats.dex) + 2}`;
   } else {
     acEl.textContent = zAC();
     document.getElementById('z-ac-soresu').textContent = `Soresu ${zACSoresu()}`;
@@ -1662,6 +1671,13 @@ function renderSpells() {
   `;
 }
 
+// Some power texts quote a total built from Zanto's stats; rebuild it so it follows edits.
+function powerDesc(p) {
+  if (p.name !== 'Desviación de la Fuerza') return p.desc;
+  const z = state.z, flat = mod(z.stats.wis) + mod(z.stats.dex) + z.profile.level;
+  return p.desc.replace(/\(ahora 2d10 \+ \d+\)/, `(ahora 2d10 + ${flat})`);
+}
+
 function renderPowers() {
   const el = document.getElementById('z-powers');
   const powers = state.z.powers;
@@ -1679,7 +1695,7 @@ function renderPowers() {
         <span id="power-chevron-${i}" style="color:var(--muted);margin-left:4px">▼</span>
       </div>
       <div class="power-body" id="power-body-${i}">
-        <div style="margin-bottom:8px">${p.desc}</div>
+        <div style="margin-bottom:8px">${powerDesc(p)}</div>
         <div class="power-actions">
           ${p.cost > 0 ? `<button class="btn-cast" onclick="castPower(${i})" id="cast-btn-${i}">Usar (−${p.cost} PF)</button>` : ''}
           <button class="btn-cast" style="background:var(--panel);color:var(--muted);border-color:var(--border)" onclick="removePower(${i})">Eliminar</button>
@@ -1863,13 +1879,18 @@ function confirmEditStat() {
 function editStat(ch, key) {
   openNumEdit(`Editar ${STAT_LABELS[key]}`, state[ch].stats, key, 1, 40, () => {
     renderStats(ch); renderCombat(ch); renderSkills(ch); renderSaves(ch);
-    ch === 'z' ? renderAttacksZ() : renderAttacksG();
+    renderAttacksOf(ch);
   });
+}
+// Each sheet has its own attack panel; Zanto's powers also quote his stats.
+function renderAttacksOf(ch) {
+  ({ g: renderAttacksG, z: renderAttacksZ, s: renderAttacksS, f: renderAttacksF })[ch]();
+  if (ch === 'z') renderPowers();
 }
 function editCombat(ch, key) {
   openNumEdit(`Editar ${COMBAT_LABELS[key]}`, state[ch].combat, key, 0, 999, () => {
     renderCombat(ch);
-    ch === 'z' ? renderAttacksZ() : renderAttacksG();
+    renderAttacksOf(ch);
   });
 }
 function editProfile(ch, key) {
